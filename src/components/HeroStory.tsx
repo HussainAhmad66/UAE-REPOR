@@ -383,12 +383,12 @@ export function HeroStory() {
         </div>
       </div>
 
-      {/* IMAGE 2 STAGE: Sticky Repair journey showcase */}
+      {/* IMAGE 2 STAGE: Repair journey showcase — full-width cards stacked on phones, sticky grid on larger screens */}
       <div
         ref={stage2Ref}
-        className="relative z-[4] h-[135svh] bg-white sm:h-[185svh] motion-reduce:h-auto"
+        className="relative z-[4] bg-white sm:h-[185svh] motion-reduce:h-auto"
       >
-        <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden bg-white px-3 pt-[calc(var(--header-h,64px)+0.5rem)] pb-6 sm:px-8 sm:pt-[calc(var(--header-h,64px)+1rem)] sm:pb-8 motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[min(55svh,36rem)] motion-reduce:py-12">
+        <div className="relative grid place-items-center overflow-hidden bg-white px-3 pt-4 pb-10 sm:sticky sm:top-0 sm:h-[100svh] sm:px-8 sm:pt-[calc(var(--header-h,64px)+1rem)] sm:pb-8 motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[min(55svh,36rem)] motion-reduce:py-12">
           <div
             ref={showcaseRef}
             style={{ backfaceVisibility: 'hidden' }}
@@ -408,11 +408,11 @@ export function HeroStory() {
                 </span>
               </div>
 
-              <ol className="grid grid-cols-3 gap-2 sm:gap-4">
+              <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 {JOURNEY_CARDS.map((card) => (
                   <li
                     key={card.title}
-                    className="relative overflow-hidden rounded-xl bg-[#e8edf3] sm:rounded-2xl"
+                    className="relative overflow-hidden rounded-2xl bg-[#e8edf3]"
                   >
                     <img
                       src={card.src}
@@ -422,13 +422,13 @@ export function HeroStory() {
                       width={640}
                       height={640}
                       referrerPolicy="no-referrer"
-                      className="block aspect-[4/5] w-full object-cover"
+                      className="block aspect-[16/10] w-full object-cover sm:aspect-[4/5]"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1b30]/85 via-[#0b1b30]/35 to-transparent px-2 pt-5 pb-2 sm:px-4 sm:pt-10 sm:pb-3.5">
-                      <p className="text-[12px] leading-tight font-semibold text-white sm:text-xl">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1b30]/88 via-[#0b1b30]/35 to-transparent px-3 pt-8 pb-2.5 sm:px-4 sm:pt-10 sm:pb-3.5">
+                      <p className="text-[15px] leading-tight font-semibold text-white sm:text-xl">
                         {card.title}
                       </p>
-                      <p className="mt-0.5 hidden text-sm leading-snug text-white/85 sm:block">
+                      <p className="mt-0.5 text-[12.5px] leading-snug text-white/85 sm:text-sm">
                         {card.caption}
                       </p>
                     </div>
