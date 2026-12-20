@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AssistantWidget } from './components/AssistantWidget';
 import { BrandsMarquee } from './components/BrandsMarquee';
 import { ChecklistSection } from './components/ChecklistSection';
 import { Footer } from './components/Footer';
@@ -149,6 +150,7 @@ export default function App() {
       </main>
 
       <Footer />
+      <AssistantWidget />
     </div>
   );
 }

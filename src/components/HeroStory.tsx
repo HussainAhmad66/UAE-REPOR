@@ -25,7 +25,6 @@ export function HeroStory() {
   const introAnchorRef = useRef<HTMLSpanElement>(null);
 
   const stage2Ref = useRef<HTMLDivElement>(null);
-  const drumBgRef = useRef<HTMLDivElement>(null);
   const showcaseRef = useRef<HTMLDivElement>(null);
   const repairParallaxRef = useRef<HTMLDivElement>(null);
 
@@ -175,32 +174,12 @@ export function HeroStory() {
           },
         });
 
-        // 2a. Drum backdrop soft clip-path reveal + subtle scale settle
-        tl2.fromTo(
-          drumBgRef.current,
-          {
-            scale: 1.07,
-            clipPath: isMobile
-              ? 'inset(3% 2% 3% 2% round 16px)'
-              : 'inset(4% 3% 4% 3% round 28px)',
-          },
-          {
-            scale: 1,
-            clipPath: isMobile
-              ? 'inset(0% 0% 0% 0% round 16px)'
-              : 'inset(0% 0% 0% 0% round 28px)',
-            duration: 0.45,
-            ease: 'power2.out',
-          },
-          0
-        );
-
-        // 2b. Floating Repair journey showcase rises smoothly into view
+        // 2a. Floating Repair journey showcase rises smoothly into view
         tl2.fromTo(
           showcaseRef.current,
           { y: 40, scale: 0.92, opacity: 0.5 },
           { y: 0, scale: 1, opacity: 1, duration: 0.48, ease: 'power2.out' },
-          0.04
+          0
         );
 
         // 2c. Gentle optical settle on the Repair journey visual (keeps all text uncropped)
@@ -382,43 +361,77 @@ export function HeroStory() {
         </div>
       </div>
 
-      {/* IMAGE 2 STAGE: Sticky Repair journey showcase over drum backdrop */}
+      {/* IMAGE 2 STAGE: Sticky Repair journey showcase */}
       <div
         ref={stage2Ref}
         className="relative z-[4] h-[165svh] bg-white sm:h-[185svh] motion-reduce:h-auto"
       >
         <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden bg-white px-3 pt-[calc(var(--header-h,64px)+0.5rem)] pb-6 sm:px-8 sm:pt-[calc(var(--header-h,64px)+1rem)] sm:pb-8 motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[min(55svh,36rem)] motion-reduce:py-12">
           <div
-            ref={drumBgRef}
-            style={{ backfaceVisibility: 'hidden' }}
-            className="absolute inset-x-3 top-[calc(var(--header-h,64px)+0.75rem)] bottom-4 mx-auto max-w-[1280px] overflow-hidden rounded-2xl will-change-[transform,clip-path] sm:inset-x-10 sm:top-[calc(var(--header-h,64px)+1.75rem)] sm:bottom-8 sm:rounded-[28px] motion-reduce:transform-none! motion-reduce:[clip-path:none]!"
-          >
-            <RepairImage
-              name="drum"
-              small="drum-portrait"
-              alt="Close-up of a stainless steel washing machine drum"
-              className="size-full object-cover"
-              eager
-            />
-          </div>
-
-          <div
             ref={showcaseRef}
             style={{ backfaceVisibility: 'hidden' }}
-            className="relative aspect-[4/3] max-h-[calc(100svh-var(--header-h,64px)-3.5rem)] w-full max-w-[min(calc(100%-16px),920px)] overflow-hidden rounded-2xl bg-white shadow-[0_28px_70px_rgba(20,43,71,0.28)] will-change-[transform,opacity] sm:max-h-[calc(100svh-var(--header-h,64px)-5rem)] sm:max-w-[min(calc(100%-48px),920px)] sm:rounded-[28px] motion-reduce:transform-none! motion-reduce:opacity-100!"
+            className="relative flex w-full max-w-[min(calc(100%-16px),430px)] flex-col overflow-hidden rounded-2xl border border-[#e3eaf3] bg-white shadow-[0_18px_48px_rgba(20,43,71,0.12)] will-change-[transform,opacity] min-[600px]:block min-[600px]:aspect-[4/3] min-[600px]:max-h-[calc(100svh-var(--header-h,64px)-5rem)] min-[600px]:max-w-[min(calc(100%-48px),920px)] min-[600px]:rounded-[28px] short-landscape:block! short-landscape:h-auto! short-landscape:aspect-[4/3]! short-landscape:max-h-[calc(100svh-var(--header-h,64px)-2rem)]! short-landscape:w-auto! motion-reduce:transform-none! motion-reduce:opacity-100!"
           >
+            {/* Mobile Portrait: sharp Pick item (face uncropped) + bottom 2-column full unblurred photos */}
             <div
               ref={repairParallaxRef}
               style={{ backfaceVisibility: 'hidden' }}
-              className="size-full will-change-transform motion-reduce:transform-none!"
+              className="flex w-full flex-col will-change-transform min-[600px]:block min-[600px]:h-full motion-reduce:transform-none!"
             >
+              <div className="flex flex-col p-2.5 sm:p-3 min-[600px]:hidden short-landscape:hidden!">
+                <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-2">
+                  <span className="text-[18px] font-bold leading-none tracking-[-0.02em] text-[#0f172a]">
+                    Repair journey
+                  </span>
+                  <span className="whitespace-nowrap text-[12px] font-medium text-[#0b57d0]">
+                    Pickup to payment
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <div className="overflow-hidden rounded-xl bg-[#e8edf3]">
+                    <img
+                      src="/sharjah-repair/journey-pick.webp"
+                      alt="Pick item: washing machine loaded onto the pickup truck with customer handshake"
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      className="block aspect-[505/405] w-full object-cover object-bottom"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="overflow-hidden rounded-xl bg-white">
+                      <img
+                        src="/sharjah-repair/journey-repair.webp"
+                        alt="Repair item: technician repairing the washing machine in the workshop"
+                        loading="eager"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="block aspect-[505/299] w-full object-cover"
+                      />
+                    </div>
+                    <div className="overflow-hidden rounded-xl bg-white">
+                      <img
+                        src="/sharjah-repair/journey-deliver.webp"
+                        alt="Deliver: technician installing the repaired washing machine in the customer's home"
+                        loading="eager"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="block aspect-[505/299] w-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tablet, Desktop & Landscape: exact original 4:3 Repair journey image */}
               <img
                 src="/assets/aistudio/image_49325da2.png"
                 alt="Repair journey from pickup to payment: Pick item, Repair item, and Deliver"
                 loading="eager"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                className="size-full object-contain"
+                className="hidden size-full object-contain min-[600px]:block short-landscape:block!"
               />
             </div>
           </div>
