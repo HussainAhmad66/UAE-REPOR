@@ -19,6 +19,14 @@
     overflow-x: clip;
   }
 
+  html[lang="ar"] body {
+    font-family: "Noto Sans Arabic", "Google Sans Flex", "Roboto", Arial, sans-serif;
+  }
+
+  .font-arabic {
+    font-family: "Noto Sans Arabic", "Google Sans Flex", "Roboto", Arial, sans-serif;
+  }
+
   button,
   summary {
     cursor: pointer;

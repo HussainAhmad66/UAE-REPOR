@@ -1,4 +1,5 @@
 import { CONTAINER_CLASS } from '../data/siteData';
+import { useI18n } from '../i18n';
 
 const FEATURED_BRANDS = [
   { name: 'Panasonic', file: 'panasonic.png' },
@@ -29,6 +30,7 @@ const MARQUEE_BRANDS = [
 ];
 
 export function BrandsMarquee() {
+  const { t } = useI18n();
   return (
     <section
       id="brands"
@@ -40,10 +42,10 @@ export function BrandsMarquee() {
           id="brands-title"
           className="text-balance text-[24px] font-semibold leading-tight text-[#152c46] sm:text-[32px]"
         >
-          Brands we repair
+          {t('Brands we repair')}
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-sm text-[#3c4043] sm:text-base">
-          Service and repairs across major washing machine brands in Sharjah.
+          {t('Service and repairs across major washing machine brands in Sharjah.')}
         </p>
 
         {/* Two featured brands fixed in focus directly above the marquee strip */}

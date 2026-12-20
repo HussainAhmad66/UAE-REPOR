@@ -10,6 +10,7 @@ import {
   TEXT_LINK_CLASS,
   type FaultCardData,
 } from '../data/siteData';
+import { useI18n } from '../i18n';
 import { Icon, RepairImage } from './Icon';
 
 function FaultCard({
@@ -21,6 +22,7 @@ function FaultCard({
   index: number;
   onSelectIssue: (index: number) => void;
 }) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const cardId = `product-${product.art}`;
@@ -45,7 +47,7 @@ function FaultCard({
           id={`${cardId}-title`}
           className="z-[1] max-w-[560px] scroll-mt-28 px-5 text-balance text-[22px] leading-[1.22] font-semibold sm:scroll-mt-36 sm:px-10 sm:text-[28px] sm:leading-[1.25] lg:text-[38px]"
         >
-          {product.name}
+          {t(product.name)}
         </h3>
         <div className="mx-4 mb-4 overflow-hidden rounded-2xl sm:mx-8 sm:mb-8">
           <RepairImage
@@ -62,7 +64,9 @@ function FaultCard({
       <button
         ref={toggleRef}
         type="button"
-        aria-label={`${expanded ? 'Hide details' : 'Show details'}: ${product.link}`}
+        aria-label={t(expanded ? 'Hide details: {label}' : 'Show details: {label}', {
+          label: t(product.link),
+        })}
         aria-expanded={expanded}
         aria-controls={`${cardId}-details`}
         onClick={() => setExpanded((current) => !current)}
@@ -87,18 +91,18 @@ function FaultCard({
         <RepairImage
           name={product.detail}
           small={`${product.detail}-sm`}
-          alt="Washing machine repair"
+          alt={t('Washing machine repair')}
           className="mb-4 h-[112px] w-[82%] rounded-2xl object-cover sm:mb-5 sm:h-[165px] sm:w-[72%]"
         />
         <p className="max-w-[460px] text-sm leading-relaxed text-[#202124] sm:text-lg">
-          {product.text}
+          {t(product.text)}
         </p>
         <a
           href="#get-started"
           onClick={() => onSelectIssue(index)}
           className={`${TEXT_LINK_CLASS} mt-2.5 text-sm sm:mt-3 sm:text-base`}
         >
-          See what to prepare <Icon name="arrow" size={19} />
+          {t('See what to prepare')} <Icon name="arrow" size={19} />
         </a>
       </div>
     </article>
@@ -108,6 +112,7 @@ function FaultCard({
 gsap.registerPlugin(ScrollTrigger);
 
 export function RepairJourneyBanner() {
+  const { t } = useI18n();
   const sectionRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -207,7 +212,7 @@ export function RepairJourneyBanner() {
             id="repair-journey-title"
             className={`${SECTION_TITLE_CLASS} mb-3 text-center will-change-[transform,opacity] sm:mb-7 short-landscape:mb-2 short-landscape:text-[24px]! motion-reduce:opacity-100! motion-reduce:transform-none!`}
           >
-            The repair journey
+            {t('The repair journey')}
           </h2>
 
           <div
@@ -251,6 +256,7 @@ export function ServicesSection({
   issue: number;
   onIssueChange: (index: number) => void;
 }) {
+  const { t } = useI18n();
   return (
     <section id="services" aria-labelledby="services-title" className="scroll-mt-28 pb-12 sm:scroll-mt-32 md:pb-20">
       <div>
@@ -262,13 +268,13 @@ export function ServicesSection({
               <span className="shrink-0">
                 <Icon name="tools" size={16} />
               </span>
-              <span className="truncate">Washing machine repair in Sharjah</span>
+              <span className="truncate">{t('Washing machine repair in Sharjah')}</span>
             </p>
             <h2 id="services-title" className={`${SECTION_TITLE_CLASS} leading-tight font-bold text-[#152c46]`}>
-              What’s wrong with your washer?
+              {t('What’s wrong with your washer?')}
             </h2>
             <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-[#3c4043] sm:mt-3 sm:text-lg">
-              Choose the symptom that best matches your washer.
+              {t('Choose the symptom that best matches your washer.')}
             </p>
           </div>
 
@@ -286,7 +292,7 @@ export function ServicesSection({
           <div className="min-w-0 lg:col-start-2 lg:row-start-2 lg:self-start">
             <div
               role="group"
-              aria-label="Choose a washer problem"
+              aria-label={t('Choose a washer problem')}
               className="grid gap-3 min-[480px]:grid-cols-2 lg:gap-4"
             >
               {SYMPTOM_OPTIONS.map(({ label, icon }, index) => {
@@ -310,7 +316,7 @@ export function ServicesSection({
                     >
                       <Icon name={icon} size={20} />
                     </span>
-                    {label}
+                    {t(label)}
                   </button>
                 );
               })}
@@ -321,9 +327,9 @@ export function ServicesSection({
 
       <div className={`${CONTAINER_CLASS} pt-8 sm:pt-14`}>
         <div className="mb-4 sm:mb-5">
-          <h3 className="text-xl font-semibold text-[#152c46] sm:text-2xl">What we check</h3>
+          <h3 className="text-xl font-semibold text-[#152c46] sm:text-2xl">{t('What we check')}</h3>
           <p className="mt-1 text-sm text-[#3c4043] sm:text-base">
-            Select the plus button on a card to see the details.
+            {t('Select the plus button on a card to see the details.')}
           </p>
         </div>
         <div className="grid gap-4 sm:gap-6 md:grid-cols-2">

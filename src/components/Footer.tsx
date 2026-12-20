@@ -7,23 +7,25 @@ import {
   PHONE_HREF,
   SHOP_ADDRESS,
 } from '../data/siteData';
+import { useI18n } from '../i18n';
 import { BrandMark, Icon } from './Icon';
 
 export function Footer() {
+  const { t } = useI18n();
   return (
     <footer className="bg-[#f8f9fa]">
       <div className={`${CONTAINER_CLASS} py-9`}>
         <div className="grid grid-cols-1 gap-6 border-y border-[#dadce0] py-7 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {NAV_GROUPS.map((group) => (
             <div key={group.name}>
-              <h2 className="mb-2 font-medium">{group.name}</h2>
+              <h2 className="mb-2 font-medium">{t(group.name)}</h2>
               {group.links.map(([label, href]) => (
                 <a
                   key={label}
                   href={href}
                   className="flex min-h-11 w-fit items-center text-sm text-[#3c4043] hover:underline"
                 >
-                  {label}
+                  {t(label)}
                 </a>
               ))}
             </div>
@@ -51,7 +53,7 @@ export function Footer() {
             </a>
           </div>
           <p className="flex min-h-11 flex-wrap items-center gap-x-2 text-sm text-[#3c4043]">
-            Washing machine repair in Sharjah, UAE
+            {t('Washing machine repair in Sharjah, UAE')}
           </p>
         </div>
 

@@ -10,6 +10,7 @@ export type IconName =
   | 'whatsapp'
   | 'pin'
   | 'mail'
+  | 'globe'
   | 'check'
   | 'pause'
   | 'play'

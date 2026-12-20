@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_HREF, WHATSAPP_HREF } from '../data/siteData';
+import { useI18n } from '../i18n';
 import { getOfflineReply } from '../lib/offlineAssistant';
 
 type AssistantMode = 'chat' | 'voice';
@@ -111,6 +112,7 @@ function formatTimer(seconds: number): string {
 }
 
 export function AssistantWidget() {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [isFabVisible, setIsFabVisible] = useState(false);
   const [mode, setMode] = useState<AssistantMode>('chat');
@@ -673,12 +675,12 @@ export function AssistantWidget() {
 
   const voiceStatusLabel =
     voiceState === 'listening'
-      ? `Listening… ${formatTimer(recordSeconds)}`
+      ? t('Listening… {time}', { time: formatTimer(recordSeconds) })
       : voiceState === 'thinking'
-        ? 'Thinking…'
+        ? t('Thinking…')
         : voiceState === 'speaking'
-          ? 'Speaking… tap to stop'
-          : 'Tap mic to speak';
+          ? t('Speaking… tap to stop')
+          : t('Tap mic to speak');
 
   return (
     <>
@@ -743,10 +745,10 @@ export function AssistantWidget() {
               </span>
               <div className="min-w-0">
                 <h2 className="truncate text-[14px] font-semibold leading-tight text-[#0f172a]">
-                  Fazal Assistant
+                  {t('Fazal Assistant')}
                 </h2>
                 <p className="truncate text-[11px] leading-tight text-[#5f6368]">
-                  Text &amp; voice · Sharjah
+                  {t('Text & voice · Sharjah')}
                 </p>
               </div>
             </div>
@@ -769,7 +771,7 @@ export function AssistantWidget() {
                   }`}
                 >
                   <MessageSquare className="size-3.5" />
-                  <span>Chat</span>
+                  <span>{t('Chat')}</span>
                 </button>
                 <button
                   type="button"
@@ -783,7 +785,7 @@ export function AssistantWidget() {
                   }`}
                 >
                   <AudioLines className="size-3.5" />
-                  <span>Voice</span>
+                  <span>{t('Voice')}</span>
                 </button>
               </div>
 
@@ -791,8 +793,8 @@ export function AssistantWidget() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  title="New conversation"
-                  aria-label="New conversation"
+                  title={t('New conversation')}
+                  aria-label={t('New conversation')}
                   className="grid size-8 place-items-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a]"
                 >
                   <RotateCcw className="size-4" />
@@ -802,7 +804,7 @@ export function AssistantWidget() {
               <button
                 type="button"
                 onClick={handleClose}
-                aria-label="Close assistant"
+                aria-label={t('Close assistant')}
                 className="grid size-8 place-items-center rounded-full text-[#5f6368] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a]"
               >
                 <X className="size-4.5" />
@@ -820,7 +822,7 @@ export function AssistantWidget() {
               <button
                 type="button"
                 onClick={() => setErrorMsg(null)}
-                aria-label="Dismiss error"
+                aria-label={t('Dismiss error')}
                 className="shrink-0 rounded-full p-0.5 hover:bg-[#f9dedc]"
               >
                 <X className="size-3.5" />
@@ -838,10 +840,10 @@ export function AssistantWidget() {
                       <AssistantGlyph size={28} />
                     </span>
                     <h3 className="mt-4 text-[19px] font-semibold tracking-[-0.015em] text-[#0f172a]">
-                      How can we help your washer?
+                      {t('How can we help your washer?')}
                     </h3>
                     <p className="mt-1.5 max-w-[270px] text-[13px] leading-relaxed text-[#5f6368]">
-                      Ask by text or voice in English, Urdu, Hindi, or Arabic.
+                      {t('Ask by text or voice in English, Urdu, Hindi, or Arabic.')}
                     </p>
 
                     <div className="mt-5 grid w-full max-w-[320px] gap-2">
@@ -852,7 +854,7 @@ export function AssistantWidget() {
                           onClick={() => void sendTextMessage(prompt)}
                           className="min-h-10 rounded-2xl border border-[#dce4ef] bg-[#f8fafc] px-3.5 py-2 text-left text-[13px] font-medium text-[#1f2937] transition-colors hover:border-[#b7caea] hover:bg-[#eef4fc]"
                         >
-                          {prompt}
+                          {t(prompt)}
                         </button>
                       ))}
                     </div>
@@ -863,7 +865,7 @@ export function AssistantWidget() {
                       className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full bg-[#e8f0fe] px-4 text-[13px] font-medium text-[#0b57d0] transition-colors hover:bg-[#d3e3fd]"
                     >
                       <AudioLines className="size-4" />
-                      <span>Start voice talk</span>
+                      <span>{t('Start voice talk')}</span>
                     </button>
                   </div>
                 ) : (
@@ -898,17 +900,17 @@ export function AssistantWidget() {
                               {loadingTtsId === msg.id ? (
                                 <>
                                   <Loader2 className="size-3 animate-spin" />
-                                  <span>Loading audio…</span>
+                                  <span>{t('Loading audio…')}</span>
                                 </>
                               ) : playingMsgId === msg.id ? (
                                 <>
                                   <Square className="size-2.5 fill-current text-[#0b57d0]" />
-                                  <span className="text-[#0b57d0]">Stop</span>
+                                  <span className="text-[#0b57d0]">{t('Stop')}</span>
                                 </>
                               ) : (
                                 <>
                                   <Volume2 className="size-3.5" />
-                                  <span>Listen</span>
+                                  <span>{t('Listen')}</span>
                                 </>
                               )}
                             </button>
@@ -924,7 +926,7 @@ export function AssistantWidget() {
                         </span>
                         <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-md bg-[#f4f7fb] px-3.5 py-2.5 text-[13px] text-[#5f6368]">
                           <Loader2 className="size-3.5 animate-spin text-[#0b57d0]" />
-                          <span>Thinking…</span>
+                          <span>{t('Thinking…')}</span>
                         </div>
                       </div>
                     )}
@@ -942,7 +944,7 @@ export function AssistantWidget() {
                       className="inline-flex items-center gap-1 rounded-full bg-[#f1f5f9] px-2.5 py-1 text-[11px] font-medium text-[#0f172a] transition-colors hover:bg-[#e2e8f0]"
                     >
                       <Phone className="size-3 text-[#0b57d0]" />
-                      <span>Call</span>
+                      <span>{t('Call')}</span>
                     </a>
                     <a
                       href={WHATSAPP_HREF}
@@ -950,7 +952,7 @@ export function AssistantWidget() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 rounded-full bg-[#e6f6ec] px-2.5 py-1 text-[11px] font-medium text-[#116b36] transition-colors hover:bg-[#d2efd9]"
                     >
-                      <span>WhatsApp</span>
+                      <span>{t('WhatsApp')}</span>
                     </a>
                   </div>
 
@@ -968,7 +970,7 @@ export function AssistantWidget() {
                     }`}
                   >
                     {autoSpeak ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
-                    <span>{autoSpeak ? 'Voice reply on' : 'Voice reply off'}</span>
+                    <span>{autoSpeak ? t('Voice reply on') : t('Voice reply off')}</span>
                   </button>
                 </div>
 
@@ -977,19 +979,19 @@ export function AssistantWidget() {
                     <button
                       type="button"
                       onClick={cancelActiveRecording}
-                      aria-label="Cancel voice recording"
+                      aria-label={t('Cancel voice recording')}
                       className="grid size-8 place-items-center rounded-full text-[#8c1d18] transition-colors hover:bg-[#f9dedc]"
                     >
                       <X className="size-4" />
                     </button>
                     <div className="flex items-center gap-2 text-[13px] font-medium text-[#8c1d18]">
                       <span className="size-2.5 rounded-full bg-[#d93025] animate-pulse" />
-                      <span>Listening… {formatTimer(recordSeconds)}</span>
+                      <span>{t('Listening… {time}', { time: formatTimer(recordSeconds) })}</span>
                     </div>
                     <button
                       type="button"
                       onClick={finishRecordingAndSend}
-                      aria-label="Send voice message"
+                      aria-label={t('Send voice message')}
                       className="grid size-8 place-items-center rounded-full bg-[#0f172a] text-white transition-transform hover:scale-105 active:scale-95"
                     >
                       <ArrowUp className="size-4" />
@@ -1008,7 +1010,7 @@ export function AssistantWidget() {
                       type="text"
                       value={inputValue}
                       onChange={(event) => setInputValue(event.target.value)}
-                      placeholder="Message Fazal Assistant…"
+                      placeholder={t('Message Fazal Assistant…')}
                       disabled={isSending}
                       className="w-full min-w-0 bg-transparent text-[14px] text-[#0f172a] placeholder:text-[#64748b] focus:outline-none disabled:opacity-60"
                     />
@@ -1017,8 +1019,8 @@ export function AssistantWidget() {
                       type="button"
                       onClick={() => void startRecording(true)}
                       disabled={isSending}
-                      aria-label="Record a voice message"
-                      title="Record voice message"
+                      aria-label={t('Record a voice message')}
+                      title={t('Record voice message')}
                       className="grid size-9 shrink-0 place-items-center rounded-full text-[#475569] transition-colors hover:bg-[#e8edf3] hover:text-[#0f172a] disabled:opacity-40"
                     >
                       <Mic className="size-4.5" />
@@ -1028,7 +1030,7 @@ export function AssistantWidget() {
                       <button
                         type="submit"
                         disabled={isSending}
-                        aria-label="Send message"
+                        aria-label={t('Send message')}
                         className="grid size-9 shrink-0 place-items-center rounded-full bg-[#0f172a] text-white transition-transform hover:bg-[#1e293b] active:scale-95 disabled:opacity-40"
                       >
                         <ArrowUp className="size-4.5" />
@@ -1037,8 +1039,8 @@ export function AssistantWidget() {
                       <button
                         type="button"
                         onClick={() => switchMode('voice')}
-                        aria-label="Open voice talk mode"
-                        title="Voice talk mode"
+                        aria-label={t('Open voice talk mode')}
+                        title={t('Open voice talk mode')}
                         className="grid size-9 shrink-0 place-items-center rounded-full bg-[#0f172a] text-white transition-transform hover:bg-[#1e293b] active:scale-95"
                       >
                         <AudioLines className="size-4.5" />
@@ -1065,7 +1067,7 @@ export function AssistantWidget() {
                   {voiceStatusLabel}
                 </p>
                 <p className="mt-1 text-[12px] text-[#64748b]">
-                  English, Urdu, Hindi &amp; Arabic
+                  {t('English, Urdu, Hindi & Arabic')}
                 </p>
               </div>
 
@@ -1134,19 +1136,21 @@ export function AssistantWidget() {
                   <div className="space-y-1.5 text-[12.5px] leading-relaxed">
                     {lastUserMsg && (
                       <p className="text-[#475569]">
-                        <span className="font-semibold text-[#0f172a]">You:</span> {lastUserMsg.text}
+                        <span className="font-semibold text-[#0f172a]">{t('You:')}</span> {lastUserMsg.text}
                       </p>
                     )}
                     {lastAssistantMsg && (
                       <p className="text-[#1e293b]">
-                        <span className="font-semibold text-[#0b57d0]">Fazal:</span>{' '}
+                        <span className="font-semibold text-[#0b57d0]">{t('Fazal:')}</span>{' '}
                         {lastAssistantMsg.text}
                       </p>
                     )}
                   </div>
                 ) : (
                   <p className="text-[12.5px] leading-relaxed text-[#64748b]">
-                    Ask anything about your washing machine fault, pickup, or repair quote in Sharjah.
+                    {t(
+                      'Ask anything about your washing machine fault, pickup, or repair quote in Sharjah.'
+                    )}
                   </p>
                 )}
               </div>
@@ -1167,10 +1171,10 @@ export function AssistantWidget() {
                     }}
                     aria-label={
                       voiceState === 'listening'
-                        ? 'Cancel recording'
+                        ? t('Cancel recording')
                         : voiceState === 'speaking'
-                          ? 'Stop speaking'
-                          : 'Reset conversation'
+                          ? t('Stop speaking')
+                          : t('Reset conversation')
                     }
                     className="grid size-12 place-items-center rounded-full border border-[#dce4ef] bg-white text-[#475569] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a]"
                   >
@@ -1187,10 +1191,10 @@ export function AssistantWidget() {
                     disabled={voiceState === 'thinking'}
                     aria-label={
                       voiceState === 'listening'
-                        ? 'Stop recording and send'
+                        ? t('Stop recording and send')
                         : voiceState === 'speaking'
-                          ? 'Stop assistant voice'
-                          : 'Start speaking'
+                          ? t('Stop assistant voice')
+                          : t('Start speaking')
                     }
                     className={`grid size-16 place-items-center rounded-full text-white shadow-[0_12px_28px_rgba(15,23,42,0.22)] transition-transform active:scale-95 disabled:opacity-50 ${
                       voiceState === 'listening'
@@ -1214,7 +1218,7 @@ export function AssistantWidget() {
                   <button
                     type="button"
                     onClick={() => switchMode('chat')}
-                    aria-label="Switch to text chat"
+                    aria-label={t('Switch to text chat')}
                     className="grid size-12 place-items-center rounded-full border border-[#dce4ef] bg-white text-[#475569] transition-colors hover:bg-[#f1f5f9] hover:text-[#0f172a]"
                   >
                     <MessageSquare className="size-5" />
