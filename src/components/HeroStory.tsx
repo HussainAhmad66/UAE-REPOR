@@ -54,25 +54,11 @@ export function HeroStory() {
 
     const mm = gsap.matchMedia();
 
-    const setupScene = (isMobile: boolean, isTablet: boolean) => {
+    const setupScene = (isMobile: boolean) => {
       const ctx = gsap.context(() => {
-        const computePeekOffset = () => {
-          const vh = window.innerHeight || 800;
-          const headerH = header?.getBoundingClientRect().height ?? 0;
-          const heroH = heroInnerRef.current?.getBoundingClientRect().height ?? vh * 0.42;
-          const visibleH = Math.max(420, vh - headerH);
-          const scale = isMobile ? 0.84 : isTablet ? 0.8 : 0.7;
-          const peekH = vh * scale;
-          const minTop = heroH + (isMobile ? 28 : 24);
-          const preferredTop = visibleH - Math.min(peekH * 0.48, visibleH * 0.36);
-          const top = Math.max(minTop, preferredTop);
-          return top + peekH / 2 - vh / 2;
-        };
-
-        const peekScale = isMobile ? 0.84 : isTablet ? 0.8 : 0.7;
-
         // ─────────────────────────────────────────────────────────────────
-        // Stage 1 Timeline: Hero copy out + borderless Image 1 zoom & CTAs
+        // Stage 1 Timeline: clean hero copy out → storefront image reveals
+        // from below with a fade-in + slide-up, then CTAs & experience card
         // ─────────────────────────────────────────────────────────────────
         const tl1 = gsap.timeline({
           defaults: { ease: 'none' },
@@ -87,85 +73,87 @@ export function HeroStory() {
               // Toggle pointer events via direct DOM style (zero React re-render)
               const p = self.progress;
               if (heroTextRef.current) {
-                heroTextRef.current.style.pointerEvents = p > 0.24 ? 'none' : 'auto';
+                heroTextRef.current.style.pointerEvents = p > 0.22 ? 'none' : 'auto';
               }
               if (ctaGroupRef.current) {
-                ctaGroupRef.current.style.pointerEvents = p > 0.5 ? 'auto' : 'none';
+                ctaGroupRef.current.style.pointerEvents = p > 0.55 ? 'auto' : 'none';
               }
               if (overlayRef.current) {
-                overlayRef.current.style.visibility = p > 0.44 ? 'visible' : 'hidden';
+                overlayRef.current.style.visibility = p > 0.46 ? 'visible' : 'hidden';
               }
             },
           },
         });
 
-        // 1a. Hero headline & CTAs gently glide upward and fade clear before Image 1 reaches them
+        // 1a. Hero headline & CTA glide upward and fade clear as the reveal starts
         tl1.fromTo(
           heroTextRef.current,
           { opacity: 1, y: 0 },
-          { opacity: 0, y: -40, duration: 0.28, ease: 'power2.out' },
+          { opacity: 0, y: -32, duration: 0.26, ease: 'power2.out' },
           0
         );
 
-        // 1b. Image 1 (Fazal storefront) expands smoothly to full-bleed (no extra border)
+        // 1b. Storefront image stays hidden below the hero, then fades in and slides up
         tl1.fromTo(
           photoWrapRef.current,
           {
-            scale: peekScale,
-            y: () => computePeekOffset(),
+            opacity: 0,
+            scale: 0.94,
+            y: () => Math.round(window.innerHeight * (isMobile ? 0.22 : 0.28)),
             transformOrigin: '50% 50%',
           },
           {
+            opacity: 1,
             scale: 1,
             y: 0,
-            duration: 0.55,
-            ease: 'power2.inOut',
+            duration: 0.6,
+            ease: 'power3.out',
           },
-          0
+          0.08
         );
 
-        // Subtle optical settle inside Image 1 for parallax depth
+        // Subtle inner counter-scale for depth as the photo settles
         tl1.fromTo(
           photoInnerRef.current,
           { scale: 1.08 },
-          { scale: 1, duration: 0.55, ease: 'power2.inOut' },
-          0
+          { scale: 1, duration: 0.6, ease: 'power3.out' },
+          0.08
         );
 
-        // Soft contrast scrim deepens as photo expands and hands off to Stage 2
+        // Soft contrast scrim deepens once the photo fills the viewport
         tl1.fromTo(
           scrimRef.current,
           { opacity: 0 },
-          { opacity: 0.42, duration: 0.55, ease: 'power1.out' },
-          0
+          { opacity: 0.42, duration: 0.45, ease: 'power1.out' },
+          0.25
         );
         tl1.to(
           scrimRef.current,
-          { opacity: 0.56, duration: 0.25, ease: 'none' },
-          0.75
+          { opacity: 0.56, duration: 0.22, ease: 'none' },
+          0.8
         );
 
-        // 1c. Book service + WhatsApp CTAs & 50+ years card reveal smoothly during expanded hold
+        // 1c. WhatsApp CTA & 50+ years card settle in during the hold
         tl1.fromTo(
           overlayRef.current,
           { opacity: 0 },
-          { opacity: 1, duration: 0.22, ease: 'power2.out' },
-          0.46
+          { opacity: 1, duration: 0.2, ease: 'power2.out' },
+          0.52
         );
         tl1.fromTo(
           ctaGroupRef.current,
-          { y: 22, scale: 0.94 },
-          { y: 0, scale: 1, duration: 0.22, ease: 'power2.out' },
-          0.46
+          { y: 20, scale: 0.94 },
+          { y: 0, scale: 1, duration: 0.2, ease: 'power2.out' },
+          0.52
         );
         tl1.fromTo(
           expCardRef.current,
-          { y: 26 },
-          { y: 0, duration: 0.22, ease: 'power2.out' },
-          0.48
+          { y: 24 },
+          { y: 0, duration: 0.2, ease: 'power2.out' },
+          0.54
         );
-        // Hold full-bleed scene cleanly through the end of Stage 1
-        tl1.to({}, { duration: 0.22 }, 0.78);
+        // Hold the full-bleed scene cleanly through the end of Stage 1
+        tl1.to({}, { duration: 0.2 }, 0.8);
 
         // ─────────────────────────────────────────────────────────────────
         // Stage 2 Timeline: Repair journey curtain, drum clip-path & image
@@ -205,16 +193,20 @@ export function HeroStory() {
     };
 
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () =>
-      setupScene(false, false)
+      setupScene(false)
     );
     mm.add(
       '(prefers-reduced-motion: no-preference) and (min-width: 600px) and (max-width: 1023px)',
-      () => setupScene(false, true)
+      () => setupScene(false)
     );
     mm.add('(prefers-reduced-motion: no-preference) and (max-width: 599px)', () =>
-      setupScene(true, false)
+      setupScene(true)
     );
     mm.add('(prefers-reduced-motion: reduce)', () => {
+      if (photoWrapRef.current) {
+        photoWrapRef.current.style.opacity = '1';
+        photoWrapRef.current.style.transform = 'none';
+      }
       if (overlayRef.current) {
         overlayRef.current.style.visibility = 'visible';
         overlayRef.current.style.opacity = '1';
@@ -253,7 +245,7 @@ export function HeroStory() {
       {/* IMAGE 1 STAGE: Sticky hero heading + borderless GSAP ScrollTrigger storefront zoom */}
       <div
         ref={stage1Ref}
-        className="relative h-[165svh] bg-white sm:h-[225svh] motion-reduce:h-auto"
+        className="relative h-[170svh] bg-white sm:h-[215svh] motion-reduce:h-auto"
       >
         <span
           ref={introAnchorRef}
@@ -263,14 +255,14 @@ export function HeroStory() {
         />
 
         <div className="sticky top-0 h-[100svh] w-full overflow-hidden bg-white motion-reduce:relative motion-reduce:flex motion-reduce:h-auto motion-reduce:flex-col">
-          {/* Top Heading: 3-line headline with blue 50+ years & larger Washing machine */}
+          {/* Hero Heading: centred, clean hero with only the headline & call button */}
           <div
             ref={heroTextRef}
-            className="absolute inset-x-0 top-0 z-[3] will-change-[transform,opacity] motion-reduce:relative motion-reduce:opacity-100! motion-reduce:transform-none!"
+            className="absolute inset-0 z-[3] flex items-center justify-center px-4 pt-[var(--header-h,64px)] will-change-[transform,opacity] motion-reduce:relative motion-reduce:opacity-100! motion-reduce:transform-none!"
           >
             <div
               ref={heroInnerRef}
-              className="mx-auto flex max-w-[1040px] flex-col items-center px-4 pt-7 pb-4 text-center transition-[padding-top] duration-200 sm:px-6 sm:pt-12 sm:pb-5 lg:pt-14 [[data-banner=closed]_&]:pt-12 sm:[[data-banner=closed]_&]:pt-16 lg:[[data-banner=closed]_&]:pt-20 [@media(max-height:760px)]:pt-6 [@media(max-height:760px)]:[[data-banner=closed]_&]:pt-10 [@media(max-height:760px)]:pb-3 short-landscape:py-2.5!"
+              className="mx-auto flex w-full max-w-[1040px] flex-col items-center text-center"
             >
               <h1
                 id="hero-title"
@@ -301,15 +293,16 @@ export function HeroStory() {
             </div>
           </div>
 
-          {/* Borderless Image 1: Fazal A/C Shop storefront */}
+          {/* Borderless storefront image: hidden until the user scrolls, then fades in and slides up */}
           <div
             ref={photoWrapRef}
             style={{
               backfaceVisibility: 'hidden',
               contain: 'layout style paint',
-              transform: 'translate3d(0, 50vh, 0) scale(0.84)',
+              opacity: 0,
+              transform: 'translate3d(0, 22vh, 0) scale(0.94)',
             }}
-            className="pointer-events-none absolute inset-0 z-[2] overflow-hidden will-change-transform motion-reduce:relative motion-reduce:h-[clamp(18rem,50svh,34rem)] motion-reduce:transform-none!"
+            className="pointer-events-none absolute inset-0 z-[2] overflow-hidden will-change-[transform,opacity] motion-reduce:relative motion-reduce:h-[clamp(18rem,50svh,34rem)] motion-reduce:opacity-100! motion-reduce:transform-none!"
           >
             <div
               ref={photoInnerRef}
