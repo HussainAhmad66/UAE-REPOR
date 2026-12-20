@@ -1,14 +1,16 @@
 import { CONTAINER_CLASS, REPAIR_STEPS, SECTION_TITLE_CLASS } from '../data/siteData';
+import { useI18n } from '../i18n';
 
 export function RoadmapSection() {
+  const { t } = useI18n();
   return (
     <section id="roadmap" aria-labelledby="roadmap-title" className="scroll-mt-28 bg-[#f1f6fd] sm:scroll-mt-32">
       <div className={`${CONTAINER_CLASS} py-12 md:py-20`}>
         <h2 id="roadmap-title" className={`${SECTION_TITLE_CLASS} text-center`}>
-          From pickup to payment
+          {t('From pickup to payment')}
         </h2>
         <p className="mx-auto mt-2.5 mb-6 max-w-xl text-balance text-center text-sm text-[#3c4043] sm:mt-3 sm:mb-8 sm:text-base md:text-lg">
-          See how your washing machine repair works in five steps.
+          {t('See how your washing machine repair works in five steps.')}
         </p>
 
         <div className="mx-auto max-w-[780px] rounded-[22px] border border-[#d3e3fd] bg-white px-2.5 py-3.5 sm:rounded-[26px] sm:px-8 md:py-6">
@@ -58,7 +60,7 @@ export function RoadmapSection() {
               {REPAIR_STEPS.map((step, index) => {
                 const isRight = index % 2 === 1;
                 const endpoint =
-                  index === 0 ? 'Start' : index === REPAIR_STEPS.length - 1 ? 'End' : '';
+                  index === 0 ? t('Start') : index === REPAIR_STEPS.length - 1 ? t('End') : '';
 
                 return (
                   <li
@@ -91,9 +93,9 @@ export function RoadmapSection() {
                             {endpoint}
                           </span>
                         )}
-                        {step.title}
+                        {t(step.title)}
                       </h3>
-                      <p className="mt-1 text-sm leading-relaxed text-[#3c4043]">{step.text}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[#3c4043]">{t(step.text)}</p>
                     </div>
                   </li>
                 );

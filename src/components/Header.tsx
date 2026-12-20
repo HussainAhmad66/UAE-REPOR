@@ -1,5 +1,4 @@
-
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   FAQS,
@@ -10,6 +9,7 @@ import {
   SITE_NAME,
   TEXT_LINK_CLASS,
 } from '../data/siteData';
+import { useI18n } from '../i18n';
 
 import { BrandMark, Icon } from './Icon';
 
@@ -19,47 +19,44 @@ const normalize = (value: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 
-const SEARCH_INDEX = [
-  ...NAV_GROUPS.flatMap((group) =>
-    group.links.map(([name, href]) => ({
-      name,
-      href,
-      keywords: group.name,
-    }))
-  ),
-  ...FAQS.map(([question, answer], index) => ({
-    name: question,
-    href: `#faq-${index}`,
-    keywords: answer,
-  })),
-];
-
 export function Header() {
+  const { t, lang, setLang } = useI18n();
   const headerRef = useRef<HTMLElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const [activePanel, setActivePanel] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showBanner, setShowBanner] = useState(true);
   const [query, setQuery] = useState('');
   const [isVisible, setIsVisible] = useState(true);
 
-  // Track header height and banner state
+  const searchIndex = useMemo(
+    () => [
+      ...NAV_GROUPS.flatMap((group) =>
+        group.links.map(([name, href]) => ({
+          name: t(name),
+          href,
+          keywords: t(group.name),
+        }))
+      ),
+      ...FAQS.map(([question, answer], index) => ({
+        name: t(question),
+        href: `#faq-${index}`,
+        keywords: t(answer),
+      })),
+    ],
+    [t]
+  );
+
+  // Track header height (used by scroll scenes to offset sticky content)
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
 
-    document.documentElement.dataset.banner = showBanner ? 'open' : 'closed';
+    document.documentElement.dataset.banner = 'closed';
 
     const syncHeaderHeight = () => {
-      const height = Math.round(
-        el.getBoundingClientRect().height
-      );
-
-      document.documentElement.style.setProperty(
-        '--header-h',
-        `${height}px`
-      );
+      const height = Math.round(el.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--header-h', `${height}px`);
     };
 
     syncHeaderHeight();
@@ -68,9 +65,9 @@ export function Header() {
     observer.observe(el);
 
     return () => observer.disconnect();
-  }, [showBanner, mobileOpen, activePanel]);
+  }, [mobileOpen, activePanel]);
 
-  // Scroll animation
+  // Scroll animation: hide the bar when scrolling down, show it when scrolling up
   useEffect(() => {
     let lastScrollY = window.scrollY;
     let ticking = false;
@@ -99,62 +96,45 @@ export function Header() {
       });
     };
 
-    window.addEventListener('scroll', handleScroll, {
-      passive: true,
-    });
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
     };
   }, [mobileOpen, activePanel]);
 
-  // Search
   const tokens = normalize(query).split(/\s+/).filter(Boolean);
 
-  const results = SEARCH_INDEX.filter(({ name, keywords }) => {
-    const haystack = normalize(`${name} ${keywords}`);
+  const results = searchIndex
+    .filter(({ name, keywords }) => {
+      const haystack = normalize(`${name} ${keywords}`);
+      return tokens.every((token) => haystack.includes(token));
+    })
+    .slice(0, 8);
 
-    return tokens.every((token) =>
-      haystack.includes(token)
-    );
-  }).slice(0, 8);
+  const selectedGroup = NAV_GROUPS.find((group) => group.id === activePanel);
 
-  const selectedGroup = NAV_GROUPS.find(
-    (group) => group.id === activePanel
-  );
-
-  // Close all navigation panels
   const closeAll = () => {
     setActivePanel('');
     setMobileOpen(false);
   };
 
-  // Toggle desktop navigation
   const togglePanel = (id: string) => {
     setMobileOpen(false);
-
-    setActivePanel((current) =>
-      current === id ? '' : id
-    );
+    setActivePanel((current) => (current === id ? '' : id));
   };
 
-  // Search result navigation
   const handleResultClick = (href: string) => {
     if (href.startsWith('#faq-')) {
       const target = document.getElementById(href.slice(1));
-
       if (target instanceof HTMLDetailsElement) {
         target.open = true;
       }
     }
-
     closeAll();
   };
 
-  // Keyboard support
-  const handleKeyDown = (
-    event: React.KeyboardEvent<HTMLElement>
-  ) => {
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Escape') {
       if (activePanel || mobileOpen) {
         const targetId = mobileOpen
@@ -180,30 +160,24 @@ export function Header() {
         sticky top-0 z-50 w-full bg-white
         transition-transform duration-300 ease-in-out
         motion-reduce:transition-none
-        ${
-          isVisible
-            ? 'translate-y-0'
-            : '-translate-y-full'
-        }
+        ${isVisible ? 'translate-y-0' : '-translate-y-full'}
       `}
     >
       <div className="relative border-b border-[#dadce0]">
-
         {/* MAIN HEADER */}
-        <div className="
+        <div
+          className="
           flex min-h-14 items-center gap-1
           px-2.5
           sm:min-h-16 sm:gap-2 sm:px-4
           md:gap-5 lg:px-6
-        ">
-
+        "
+        >
           {/* MOBILE MENU BUTTON */}
           <button
             id="mobile-toggle"
             type="button"
-            aria-label={
-              mobileOpen ? 'Close menu' : 'Open menu'
-            }
+            aria-label={mobileOpen ? t('Close menu') : t('Open menu')}
             aria-expanded={mobileOpen}
             aria-controls="mobile-links"
             onClick={() => {
@@ -221,10 +195,7 @@ export function Header() {
               sm:size-11 lg:hidden
             "
           >
-            <Icon
-              name={mobileOpen ? 'close' : 'menu'}
-              size={22}
-            />
+            <Icon name={mobileOpen ? 'close' : 'menu'} size={22} />
           </button>
 
           {/* LOGO */}
@@ -241,13 +212,7 @@ export function Header() {
           </a>
 
           {/* DESKTOP NAVIGATION */}
-          <nav
-            aria-label="Main navigation"
-            className="
-              hidden items-center gap-1
-              lg:flex xl:gap-4
-            "
-          >
+          <nav aria-label={t('Main navigation')} className="hidden items-center gap-1 lg:flex xl:gap-4">
             {NAV_GROUPS.map((group) => (
               <button
                 key={group.id}
@@ -258,8 +223,8 @@ export function Header() {
                 onClick={() => togglePanel(group.id)}
                 className="
                   flex min-h-11 items-center gap-1
-                  whitespace-nowrap rounded-full
-                  px-2 text-base text-[#3c4043]
+                  rounded-full
+                  px-2 text-base whitespace-nowrap text-[#3c4043]
                   transition-colors
                   hover:bg-[#f1f3f4]
                   focus-visible:outline-2
@@ -267,16 +232,12 @@ export function Header() {
                   xl:px-3
                 "
               >
-                {group.name}
+                {t(group.name)}
 
                 <span
                   className={`
                     transition-transform duration-200
-                    ${
-                      activePanel === group.id
-                        ? 'rotate-180'
-                        : ''
-                    }
+                    ${activePanel === group.id ? 'rotate-180' : ''}
                   `}
                 >
                   <Icon name="drop" size={18} />
@@ -286,17 +247,39 @@ export function Header() {
           </nav>
 
           {/* RIGHT ACTIONS */}
-          <div className="
+          <div
+            className="
             ms-auto flex shrink-0
             items-center gap-1
             sm:gap-2 lg:gap-3
-          ">
+          "
+          >
+            {/* LANGUAGE SWITCH */}
+            <button
+              type="button"
+              onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+              aria-label={t('Switch language')}
+              lang={lang === 'en' ? 'ar' : 'en'}
+              className="
+                font-arabic inline-flex min-h-10 shrink-0 items-center gap-1.5
+                rounded-full border border-[#dadce0]
+                px-2.5 text-sm font-medium text-[#3c4043]
+                transition-colors hover:bg-[#f1f3f4]
+                focus-visible:outline-2 focus-visible:outline-[#0b57d0]
+                sm:min-h-11 sm:gap-1.5 sm:px-3
+              "
+            >
+              <span className="hidden sm:inline-flex">
+                <Icon name="globe" size={18} />
+              </span>
+              <span className="font-arabic whitespace-nowrap">{lang === 'en' ? 'العربية' : 'English'}</span>
+            </button>
 
             {/* SEARCH BUTTON */}
             <button
               id="nav-search"
               type="button"
-              aria-label="Search"
+              aria-label={t('Search')}
               aria-expanded={activePanel === 'search'}
               aria-controls="header-panel"
               onClick={() => {
@@ -330,10 +313,7 @@ export function Header() {
             >
               <Icon name="phone" size={18} />
 
-              <bdi
-                dir="ltr"
-                className="hidden sm:inline"
-              >
+              <bdi dir="ltr" className="hidden sm:inline">
                 {PHONE_DISPLAY}
               </bdi>
             </a>
@@ -355,26 +335,14 @@ export function Header() {
             ${
               activePanel
                 ? 'visible translate-y-0 opacity-100'
-                : 'invisible -translate-y-2 opacity-0 pointer-events-none'
+                : 'pointer-events-none invisible -translate-y-2 opacity-0'
             }
           `}
         >
           {activePanel === 'search' ? (
-            <div
-              role="search"
-              className="
-                mx-auto max-w-3xl
-                p-5 md:px-10
-              "
-            >
-              <label
-                htmlFor="site-search"
-                className="
-                  mb-2 block font-semibold
-                  text-[#152c46]
-                "
-              >
-                Search services and FAQs
+            <div role="search" className="mx-auto max-w-3xl p-5 md:px-10">
+              <label htmlFor="site-search" className="mb-2 block font-semibold text-[#152c46]">
+                {t('Search services and FAQs')}
               </label>
 
               <input
@@ -382,11 +350,9 @@ export function Header() {
                 id="site-search"
                 type="search"
                 autoFocus
-                placeholder="Try “water leaks” or “pickup”"
+                placeholder={t('Try “water leaks” or “pickup”')}
                 value={query}
-                onChange={(event) =>
-                  setQuery(event.target.value)
-                }
+                onChange={(event) => setQuery(event.target.value)}
                 aria-controls="search-results"
                 className="
                   min-h-12 w-full rounded-full
@@ -398,34 +364,18 @@ export function Header() {
                 "
               />
 
-              <p
-                role="status"
-                aria-live="polite"
-                className="mt-4 text-sm font-medium"
-              >
+              <p role="status" aria-live="polite" className="mt-4 text-sm font-medium">
                 {tokens.length
                   ? results.length
-                    ? `Search results: ${results.length}`
-                    : 'No matches. Try “leaks” or “pickup”.'
-                  : 'Quick links'}
+                    ? t('Search results: {count}', { count: results.length })
+                    : t('No matches. Try “leaks” or “pickup”.')
+                  : t('Quick links')}
               </p>
 
-              <ul
-                id="search-results"
-                className="
-                  mt-2 grid gap-x-4
-                  sm:grid-cols-2
-                "
-              >
+              <ul id="search-results" className="mt-2 grid gap-x-4 sm:grid-cols-2">
                 {results.map(({ name, href }) => (
                   <li key={`${href}:${name}`}>
-                    <a
-                      href={href}
-                      onClick={() =>
-                        handleResultClick(href)
-                      }
-                      className={TEXT_LINK_CLASS}
-                    >
+                    <a href={href} onClick={() => handleResultClick(href)} className={TEXT_LINK_CLASS}>
                       {name}
                     </a>
                   </li>
@@ -434,33 +384,17 @@ export function Header() {
             </div>
           ) : (
             selectedGroup && (
-              <nav
-                aria-label={selectedGroup.name}
-                className="
-                  mx-auto max-w-5xl
-                  p-5 md:px-10
-                "
-              >
-                <p className="text-xl font-medium">
-                  {selectedGroup.name}
-                </p>
+              <nav aria-label={t(selectedGroup.name)} className="mx-auto max-w-5xl p-5 md:px-10">
+                <p className="text-xl font-medium">{t(selectedGroup.name)}</p>
 
-                <ul className="
-                  mt-3 flex flex-wrap gap-x-8 gap-y-2
-                ">
-                  {selectedGroup.links.map(
-                    ([label, href]) => (
-                      <li key={label}>
-                        <a
-                          href={href}
-                          onClick={closeAll}
-                          className={TEXT_LINK_CLASS}
-                        >
-                          {label}
-                        </a>
-                      </li>
-                    )
-                  )}
+                <ul className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+                  {selectedGroup.links.map(([label, href]) => (
+                    <li key={label}>
+                      <a href={href} onClick={closeAll} className={TEXT_LINK_CLASS}>
+                        {t(label)}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </nav>
             )
@@ -470,7 +404,7 @@ export function Header() {
         {/* MOBILE NAVIGATION */}
         <nav
           id="mobile-links"
-          aria-label="Mobile navigation"
+          aria-label={t('Mobile navigation')}
           aria-hidden={!mobileOpen}
           className={`
             absolute inset-x-0 top-full z-40
@@ -483,18 +417,15 @@ export function Header() {
             ${
               mobileOpen
                 ? 'visible translate-y-0 opacity-100'
-                : 'invisible -translate-y-2 opacity-0 pointer-events-none'
+                : 'pointer-events-none invisible -translate-y-2 opacity-0'
             }
           `}
         >
           <div className="py-3">
-
             {NAV_GROUPS.map((group) => (
-              <details
-                key={group.id}
-                className="border-b border-[#e8eaed]"
-              >
-                <summary className="
+              <details key={group.id} className="border-b border-[#e8eaed]">
+                <summary
+                  className="
                   flex min-h-12 cursor-pointer
                   items-center justify-between
                   py-3 font-medium
@@ -502,35 +433,23 @@ export function Header() {
                   transition-colors
                   hover:text-[#0b57d0]
                   [&::-webkit-details-marker]:hidden
-                ">
-                  {group.name}
+                "
+                >
+                  {t(group.name)}
 
-                  <span className="
-                    transition-transform duration-200
-                    [[open]_&]:rotate-180
-                  ">
+                  <span className="transition-transform duration-200 [[open]_&]:rotate-180">
                     <Icon name="drop" size={18} />
                   </span>
                 </summary>
 
-                <ul className="
-                  space-y-1 pb-3 ps-4
-                  animate-in fade-in slide-in-from-top-2
-                  duration-200
-                ">
-                  {group.links.map(
-                    ([label, href]) => (
-                      <li key={label}>
-                        <a
-                          href={href}
-                          className={TEXT_LINK_CLASS}
-                          onClick={closeAll}
-                        >
-                          {label}
-                        </a>
-                      </li>
-                    )
-                  )}
+                <ul className="space-y-1 ps-4 pb-3">
+                  {group.links.map(([label, href]) => (
+                    <li key={label}>
+                      <a href={href} className={TEXT_LINK_CLASS} onClick={closeAll}>
+                        {t(label)}
+                      </a>
+                    </li>
+                  ))}
                 </ul>
               </details>
             ))}
@@ -545,72 +464,11 @@ export function Header() {
                 justify-center
               `}
             >
-              Prepare for repair
+              {t('Prepare for repair')}
             </a>
           </div>
         </nav>
       </div>
-
-      {/* ANNOUNCEMENT BANNER */}
-      {showBanner && (
-        <div className="
-          relative flex min-h-11
-          items-center justify-center
-          bg-[#e8f0fe]
-          py-1.5 pe-12 ps-3
-          text-center text-xs
-          text-[#202124]
-          transition-all duration-300
-          sm:min-h-14 sm:py-2
-          sm:pe-14 sm:ps-4 sm:text-sm
-        ">
-          <p className="leading-snug">
-            <strong>Serving Sharjah.</strong>{' '}
-
-            <span className="hidden sm:inline">
-              Washer pickup and return.
-            </span>{' '}
-
-            <a
-              className="
-                whitespace-nowrap font-medium
-                text-[#0b57d0] underline
-              "
-              href="#roadmap"
-            >
-              See how it works
-            </a>
-          </p>
-
-          <button
-            type="button"
-            aria-label="Dismiss announcement"
-            onClick={() => {
-              setShowBanner(false);
-
-              requestAnimationFrame(() => {
-                headerRef.current
-                  ?.querySelector<HTMLAnchorElement>(
-                    'a[href="#top"]'
-                  )
-                  ?.focus();
-              });
-            }}
-            className="
-              absolute end-1
-              grid size-10 place-items-center
-              rounded-full
-              transition-colors
-              hover:bg-[#d3e3fd]
-              focus-visible:outline-2
-              focus-visible:outline-[#0b57d0]
-              sm:end-2 sm:size-11
-            "
-          >
-            <Icon name="close" size={20} />
-          </button>
-        </div>
-      )}
     </header>
   );
 }

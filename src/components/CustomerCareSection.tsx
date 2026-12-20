@@ -12,6 +12,7 @@ import {
   SHOP_ADDRESS,
   WHATSAPP_HREF,
 } from '../data/siteData';
+import { useI18n } from '../i18n';
 import { Icon } from './Icon';
 
 interface FormValues {
@@ -43,36 +44,37 @@ const FIELD_IDS: Record<FieldName, string> = {
   issue: 'care-issue',
 };
 
-function buildRequestMessage(values: FormValues): string {
+function buildRequestMessage(values: FormValues, t: (text: string) => string): string {
   return [
-    'Hello Fazal A/C Shop, I need washing machine repair in Sharjah.',
+    t('Hello Fazal A/C Shop, I need washing machine repair in Sharjah.'),
     '',
-    `Name: ${values.name.trim()}`,
-    `Phone: ${values.phone.trim()}`,
-    values.area.trim() ? `Area: ${values.area.trim()}` : '',
-    values.washer ? `Washer type: ${values.washer}` : '',
-    `Problem: ${values.issue.trim()}`,
+    `${t('Name:')} ${values.name.trim()}`,
+    `${t('Phone:')} ${values.phone.trim()}`,
+    values.area.trim() ? `${t('Area:')} ${values.area.trim()}` : '',
+    values.washer ? `${t('Washer type:')} ${t(values.washer)}` : '',
+    `${t('Problem:')} ${values.issue.trim()}`,
   ]
     .filter(Boolean)
     .join('\n');
 }
 
-function validate(values: FormValues): FormErrors {
+function validate(values: FormValues, t: (text: string) => string): FormErrors {
   const errors: FormErrors = {};
   if (values.name.trim().length < 2) {
-    errors.name = 'Please enter your name.';
+    errors.name = t('Please enter your name.');
   }
   const phoneDigits = values.phone.replace(/\D/g, '');
   if (phoneDigits.length < 7) {
-    errors.phone = 'Enter a phone or WhatsApp number we can reach you on.';
+    errors.phone = t('Enter a phone or WhatsApp number we can reach you on.');
   }
   if (values.issue.trim().length < 5) {
-    errors.issue = 'Tell us briefly what the washer is doing.';
+    errors.issue = t('Tell us briefly what the washer is doing.');
   }
   return errors;
 }
 
 export function CustomerCareSection() {
+  const { t } = useI18n();
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState<{ whatsapp: string; email: string } | null>(null);
@@ -82,14 +84,15 @@ export function CustomerCareSection() {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
 
-  const messagePreview = buildRequestMessage(values);
+  const messagePreview = buildRequestMessage(values, t);
+  const subjectBase = t('Washing machine repair request');
   const mailtoHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(
-    `Washing machine repair request${values.name.trim() ? ` — ${values.name.trim()}` : ''}`
+    `${subjectBase}${values.name.trim() ? ` — ${values.name.trim()}` : ''}`
   )}&body=${encodeURIComponent(messagePreview)}`;
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const nextErrors = validate(values);
+    const nextErrors = validate(values, t);
     setErrors(nextErrors);
 
     const firstInvalid = (Object.keys(nextErrors) as FieldName[])[0];
@@ -98,10 +101,10 @@ export function CustomerCareSection() {
       return;
     }
 
-    const message = buildRequestMessage(values);
+    const message = buildRequestMessage(values, t);
     const whatsapp = `https://wa.me/971586318746?text=${encodeURIComponent(message)}`;
     const email = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(
-      `Washing machine repair request — ${values.name.trim()}`
+      `${subjectBase} — ${values.name.trim()}`
     )}&body=${encodeURIComponent(message)}`;
 
     setSubmitted({ whatsapp, email });
@@ -132,14 +135,15 @@ export function CustomerCareSection() {
             <span className="shrink-0">
               <Icon name="phone" size={16} />
             </span>
-            Customer care
+            {t('Customer care')}
           </p>
           <h2 id="customer-care-title" className={`${SECTION_TITLE_CLASS} text-[#152c46]`}>
-            How can we help your washer?
+            {t('How can we help your washer?')}
           </h2>
           <p className="mt-2.5 max-w-md text-sm leading-relaxed text-[#3c4043] sm:mt-3 sm:text-base">
-            Send us the details below and we’ll arrange pickup in Sharjah. Prefer to talk? Call,
-            WhatsApp, or email us directly.
+            {t(
+              'Send us the details below and we’ll arrange pickup in Sharjah. Prefer to talk? Call, WhatsApp, or email us directly.'
+            )}
           </p>
 
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
@@ -153,7 +157,7 @@ export function CustomerCareSection() {
               rel="noopener noreferrer"
               className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#16a34a] px-5 text-sm font-medium text-white transition-colors hover:bg-[#15803d] sm:w-auto"
             >
-              <Icon name="whatsapp" size={18} /> WhatsApp
+              <Icon name="whatsapp" size={18} /> {t('WhatsApp')}
             </a>
           </div>
 
@@ -167,7 +171,7 @@ export function CustomerCareSection() {
 
           <div className="mt-5 overflow-hidden rounded-[18px] border border-[#d3e3fd] bg-white sm:mt-6 sm:rounded-[20px]">
             <iframe
-              title="Google Map showing Fazal A/C Shop, Al Shahba, Sharjah"
+              title={t('Google Map showing Fazal A/C Shop, Al Shahba, Sharjah')}
               src={MAP_EMBED_URL}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -186,7 +190,7 @@ export function CustomerCareSection() {
                   rel="noopener noreferrer"
                   className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-[#0b57d0] hover:underline"
                 >
-                  Get directions <Icon name="arrow" size={16} />
+                  {t('Get directions')} <Icon name="arrow" size={16} />
                 </a>
               </div>
             </div>
@@ -200,11 +204,12 @@ export function CustomerCareSection() {
                 <Icon name="check" size={24} />
               </span>
               <h3 className="mt-3 text-xl font-semibold text-[#152c46] sm:text-2xl">
-                Your request is ready
+                {t('Your request is ready')}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#3c4043] sm:text-base">
-                We opened WhatsApp with your details — press send there to reach our team. If
-                nothing opened, use one of the buttons below.
+                {t(
+                  'We opened WhatsApp with your details — press send there to reach our team. If nothing opened, use one of the buttons below.'
+                )}
               </p>
               <pre className="mt-3 max-h-40 overflow-auto rounded-xl border border-[#e3ecf9] bg-[#f8faff] p-3 text-xs leading-relaxed whitespace-pre-wrap text-[#3c4043] sm:text-sm">
                 {messagePreview}
@@ -216,25 +221,25 @@ export function CustomerCareSection() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#16a34a] px-5 text-sm font-medium text-white transition-colors hover:bg-[#15803d]"
                 >
-                  <Icon name="whatsapp" size={18} /> Send on WhatsApp
+                  <Icon name="whatsapp" size={18} /> {t('Send on WhatsApp')}
                 </a>
                 <a
                   href={submitted.email}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#a8c7fa] bg-white px-5 text-sm font-medium text-[#174ea6] transition-colors hover:bg-[#f4f8ff]"
                 >
-                  <Icon name="mail" size={18} /> Send by email
+                  <Icon name="mail" size={18} /> {t('Send by email')}
                 </a>
               </div>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <a href={PHONE_HREF} className={`${PRIMARY_BUTTON_CLASS} w-full gap-2 sm:w-auto`}>
-                  <Icon name="phone" size={18} /> Call instead
+                  <Icon name="phone" size={18} /> {t('Call instead')}
                 </a>
                 <button
                   type="button"
                   onClick={resetForm}
                   className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-sm font-medium text-[#0b57d0] hover:bg-[#f1f6fd] hover:underline"
                 >
-                  Edit my request
+                  {t('Edit my request')}
                 </button>
               </div>
             </div>
@@ -242,23 +247,23 @@ export function CustomerCareSection() {
             <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
                 <h3 className="text-lg font-semibold text-[#152c46] sm:text-xl">
-                  Send a repair request
+                  {t('Send a repair request')}
                 </h3>
                 <p className="mt-1 text-sm text-[#3c4043]">
-                  Fields marked * are needed so we can call you back.
+                  {t('Fields marked * are needed so we can call you back.')}
                 </p>
               </div>
 
               <div>
                 <label htmlFor={FIELD_IDS.name} className="mb-1.5 block text-sm font-semibold text-[#152c46]">
-                  Your name *
+                  {t('Your name *')}
                 </label>
                 <input
                   id={FIELD_IDS.name}
                   name="name"
                   type="text"
                   autoComplete="name"
-                  placeholder="e.g. Ahmed Khan"
+                  placeholder={t('e.g. Ahmed Khan')}
                   value={values.name}
                   onChange={(event) => updateField('name', event.target.value)}
                   aria-invalid={Boolean(errors.name)}
@@ -275,7 +280,7 @@ export function CustomerCareSection() {
               <div className="grid gap-4 min-[480px]:grid-cols-2">
                 <div>
                   <label htmlFor={FIELD_IDS.phone} className="mb-1.5 block text-sm font-semibold text-[#152c46]">
-                    Phone / WhatsApp *
+                    {t('Phone / WhatsApp *')}
                   </label>
                   <input
                     id={FIELD_IDS.phone}
@@ -299,14 +304,14 @@ export function CustomerCareSection() {
 
                 <div>
                   <label htmlFor={FIELD_IDS.area} className="mb-1.5 block text-sm font-semibold text-[#152c46]">
-                    Area in Sharjah
+                    {t('Area in Sharjah')}
                   </label>
                   <input
                     id={FIELD_IDS.area}
                     name="area"
                     type="text"
                     autoComplete="address-level2"
-                    placeholder="e.g. Al Shahba"
+                    placeholder={t('e.g. Al Shahba')}
                     value={values.area}
                     onChange={(event) => updateField('area', event.target.value)}
                     className={inputClass('area')}
@@ -316,7 +321,7 @@ export function CustomerCareSection() {
 
               <div>
                 <label htmlFor={FIELD_IDS.washer} className="mb-1.5 block text-sm font-semibold text-[#152c46]">
-                  Washer type
+                  {t('Washer type')}
                 </label>
                 <select
                   id={FIELD_IDS.washer}
@@ -325,10 +330,10 @@ export function CustomerCareSection() {
                   onChange={(event) => updateField('washer', event.target.value)}
                   className={inputClass('washer')}
                 >
-                  <option value="">Select washer type (optional)</option>
+                  <option value="">{t('Select washer type (optional)')}</option>
                   {WASHER_TYPES.map((type) => (
                     <option key={type} value={type}>
-                      {type}
+                      {t(type)}
                     </option>
                   ))}
                 </select>
@@ -336,13 +341,13 @@ export function CustomerCareSection() {
 
               <div>
                 <label htmlFor={FIELD_IDS.issue} className="mb-1.5 block text-sm font-semibold text-[#152c46]">
-                  What’s wrong with your washer? *
+                  {t('What’s wrong with your washer? *')}
                 </label>
                 <textarea
                   id={FIELD_IDS.issue}
                   name="issue"
                   rows={3}
-                  placeholder="e.g. Not draining, leaking from the bottom, or showing error code E03"
+                  placeholder={t('e.g. Not draining, leaking from the bottom, or showing error code E03')}
                   value={values.issue}
                   onChange={(event) => updateField('issue', event.target.value)}
                   aria-invalid={Boolean(errors.issue)}
@@ -357,18 +362,19 @@ export function CustomerCareSection() {
               </div>
 
               <button type="submit" className={`${PRIMARY_BUTTON_CLASS} w-full gap-2 text-base`}>
-                <Icon name="whatsapp" size={19} /> Send request on WhatsApp
+                <Icon name="whatsapp" size={19} /> {t('Send request on WhatsApp')}
               </button>
 
               <p className="text-center text-sm text-[#3c4043]">
-                Prefer email?{' '}
+                {t('Prefer email?')}{' '}
                 <a href={mailtoHref} className="font-medium text-[#0b57d0] hover:underline">
-                  Send these details to {CONTACT_EMAIL}
+                  {t('Send these details to')} {CONTACT_EMAIL}
                 </a>
               </p>
               <p className="text-xs leading-relaxed text-[#5f6368]">
-                We only use these details to help with your repair. This form opens WhatsApp or your
-                email app — nothing is stored on this website.
+                {t(
+                  'We only use these details to help with your repair. This form opens WhatsApp or your email app — nothing is stored on this website.'
+                )}
               </p>
             </form>
           )}

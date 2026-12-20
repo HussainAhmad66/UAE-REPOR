@@ -7,6 +7,7 @@ import {
   PRIMARY_BUTTON_CLASS,
   WHATSAPP_HREF,
 } from '../data/siteData';
+import { useI18n } from '../i18n';
 import { Icon, RepairImage } from './Icon';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -37,6 +38,7 @@ const JOURNEY_CARDS = [
 ];
 
 export function HeroStory() {
+  const { t } = useI18n();
   const rootRef = useRef<HTMLElement>(null);
   const stage1Ref = useRef<HTMLDivElement>(null);
   const heroTextRef = useRef<HTMLDivElement>(null);
@@ -111,17 +113,24 @@ export function HeroStory() {
           0
         );
 
-        // 1b. Storefront image stays hidden below the hero, then fades in and slides up
+        // Distance from the sticky viewport top so the image peeks half-way up the screen
+        const photoPeekOffset = () => {
+          const vh = window.innerHeight || 800;
+          const headerH = header?.getBoundingClientRect().height ?? 0;
+          const width = window.innerWidth || 1024;
+          const ratio = width < 600 ? 0.55 : width < 1024 ? 0.58 : 0.64;
+          return Math.round(Math.max(vh * ratio - headerH, vh * 0.4));
+        };
+
+        // 1b. Storefront image peeks from below, then slides up to full-bleed as the hero clears
         tl1.fromTo(
           photoWrapRef.current,
           {
-            opacity: 0,
-            scale: 0.94,
-            y: () => Math.round(window.innerHeight * (isMobile ? 0.22 : 0.28)),
+            scale: 0.97,
+            y: () => photoPeekOffset(),
             transformOrigin: '50% 50%',
           },
           {
-            opacity: 1,
             scale: 1,
             y: 0,
             duration: 0.6,
@@ -276,7 +285,7 @@ export function HeroStory() {
           {/* Hero Heading: centred, clean hero with only the headline & call button */}
           <div
             ref={heroTextRef}
-            className="absolute inset-0 z-[3] flex items-center justify-center px-4 pt-[var(--header-h,64px)] will-change-[transform,opacity] motion-reduce:relative motion-reduce:opacity-100! motion-reduce:transform-none!"
+            className="absolute inset-x-0 top-0 z-[3] flex h-[56%] items-center justify-center px-4 pt-[var(--header-h,64px)] will-change-[transform,opacity] motion-reduce:relative motion-reduce:h-auto motion-reduce:py-6 motion-reduce:opacity-100! motion-reduce:transform-none! sm:h-[62%]"
           >
             <div
               ref={heroInnerRef}
@@ -286,11 +295,11 @@ export function HeroStory() {
                 id="hero-title"
                 className="text-[clamp(30px,9.2vw,46px)] font-bold leading-[1.12] tracking-[-0.025em] min-[600px]:text-[58px] min-[600px]:leading-[1.08] min-[1024px]:text-[82px] min-[1024px]:leading-[1.06] [@media(max-height:760px)]:text-[clamp(26px,7.2vw,48px)] short-landscape:text-[clamp(24px,4.8vw,44px)]! motion-safe:animate-[hero-fade-up_0.8s_cubic-bezier(0.16,1,0.3,1)_0.12s_both]"
               >
-                <span className="block text-[0.88em] text-[#0b57d0]">50+ years</span>
+                <span className="block text-[0.88em] text-[#0b57d0]">{t('50+ years')}</span>
                 <span className="block text-[1.08em] leading-[1.06] text-[#111827] min-[600px]:text-[1.1em] min-[600px]:leading-[1.03]">
-                  Washing machine
+                  {t('Washing machine')}
                 </span>
-                <span className="block text-[0.94em] text-[#111827]">Repair in Sharjah</span>
+                <span className="block text-[0.94em] text-[#111827]">{t('Repair in Sharjah')}</span>
               </h1>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:mt-6 sm:gap-3 [@media(max-height:760px)]:mt-3 short-landscape:mt-2.5! motion-safe:animate-[hero-fade-up_0.8s_cubic-bezier(0.16,1,0.3,1)_0.32s_both]">
@@ -298,7 +307,7 @@ export function HeroStory() {
                   href={PHONE_HREF}
                   className={`${PRIMARY_BUTTON_CLASS} min-h-10 gap-1.5 px-4 text-xs whitespace-nowrap sm:min-h-11 sm:gap-2 sm:px-5 sm:text-sm`}
                 >
-                  <Icon name="phone" size={16} /> Call to book
+                  <Icon name="phone" size={16} /> {t('Call to book')}
                 </a>
               </div>
 
@@ -306,7 +315,7 @@ export function HeroStory() {
                 href="#services"
                 className="sr-only focus:not-sr-only focus:absolute focus:bottom-1 focus:z-20 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:bg-white focus:px-3 focus:text-[#0b57d0]"
               >
-                Skip the scroll animation
+                {t('Skip the scroll animation')}
               </a>
             </div>
           </div>
@@ -317,8 +326,7 @@ export function HeroStory() {
             style={{
               backfaceVisibility: 'hidden',
               contain: 'layout style paint',
-              opacity: 0,
-              transform: 'translate3d(0, 22vh, 0) scale(0.94)',
+              transform: 'translate3d(0, 55vh, 0) scale(0.97)',
             }}
             className="pointer-events-none absolute inset-0 z-[2] overflow-hidden will-change-[transform,opacity] motion-reduce:relative motion-reduce:h-[clamp(18rem,50svh,34rem)] motion-reduce:opacity-100! motion-reduce:transform-none!"
           >
@@ -361,10 +369,10 @@ export function HeroStory() {
                 href={WHATSAPP_HREF}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Chat on WhatsApp at ${PHONE_DISPLAY}`}
+                aria-label={t('Chat on WhatsApp at {phone}', { phone: PHONE_DISPLAY })}
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#16a34a] px-5 text-sm font-semibold whitespace-nowrap text-white shadow-xl ring-2 ring-white/90 transition-colors hover:bg-[#15803d] sm:min-h-12 sm:px-6 sm:text-base"
               >
-                <Icon name="whatsapp" size={18} /> WhatsApp
+                <Icon name="whatsapp" size={18} /> {t('WhatsApp')}
               </a>
             </div>
 
@@ -373,10 +381,10 @@ export function HeroStory() {
               className="pointer-events-auto absolute inset-x-3 bottom-4 rounded-2xl bg-white/95 p-3.5 text-center shadow-xl backdrop-blur-sm will-change-transform sm:inset-x-auto sm:bottom-8 sm:start-8 sm:p-6 sm:text-start lg:bottom-12 lg:start-14 short-landscape:bottom-3! motion-reduce:static motion-reduce:mx-4 motion-reduce:mb-6 motion-reduce:transform-none!"
             >
               <p className="text-sm font-semibold text-[#0b57d0] sm:text-lg">
-                50+ years of repair experience
+                {t('50+ years of repair experience')}
               </p>
               <p className="mt-1 text-xs text-[#3c4043] sm:text-sm [@media(max-height:360px)]:hidden">
-                80%+ customer satisfaction · Flexible pickup and return
+                {t('80%+ customer satisfaction · Flexible pickup and return')}
               </p>
             </div>
           </div>
@@ -401,10 +409,10 @@ export function HeroStory() {
             >
               <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-2 sm:pb-4">
                 <span className="text-[18px] font-bold leading-none tracking-[-0.02em] text-[#0f172a] sm:text-[26px]">
-                  Repair journey
+                  {t('Repair journey')}
                 </span>
                 <span className="whitespace-nowrap text-[12px] font-medium text-[#0b57d0] sm:text-base">
-                  Pickup to payment
+                  {t('Pickup to payment')}
                 </span>
               </div>
 
@@ -426,10 +434,10 @@ export function HeroStory() {
                     />
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1b30]/88 via-[#0b1b30]/35 to-transparent px-3 pt-8 pb-2.5 sm:px-4 sm:pt-10 sm:pb-3.5">
                       <p className="text-[15px] leading-tight font-semibold text-white sm:text-xl">
-                        {card.title}
+                        {t(card.title)}
                       </p>
                       <p className="mt-0.5 text-[12.5px] leading-snug text-white/85 sm:text-sm">
-                        {card.caption}
+                        {t(card.caption)}
                       </p>
                     </div>
                   </li>
