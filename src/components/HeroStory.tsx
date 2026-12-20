@@ -14,9 +14,27 @@ gsap.registerPlugin(ScrollTrigger);
 // ScrollTrigger on every resize causes visible jumps mid-scroll on phones.
 ScrollTrigger.config({ ignoreMobileResize: true });
 
-// 1x1 transparent GIF: keeps portrait phones from downloading the wide desktop journey image.
-const TRANSPARENT_PIXEL =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+// Three equal-sized journey cards: 3 columns on phones, wider grid on larger screens.
+const JOURNEY_CARDS = [
+  {
+    title: 'Pickup',
+    caption: 'We collect your washer in Sharjah.',
+    src: '/sharjah-repair/journey-pick-card.webp',
+    alt: 'A washing machine strapped in a pickup truck while the technician and customer shake hands',
+  },
+  {
+    title: 'Repair',
+    caption: 'We find the fault and fix it after your approval.',
+    src: '/sharjah-repair/journey-repair-card.webp',
+    alt: 'A technician repairing an opened washing machine on a workbench in the workshop',
+  },
+  {
+    title: 'Deliver',
+    caption: 'We test it and bring it back to your home.',
+    src: '/sharjah-repair/journey-deliver-card.webp',
+    alt: 'A technician installing a washing machine in a home while the customer watches',
+  },
+];
 
 export function HeroStory() {
   const rootRef = useRef<HTMLElement>(null);
@@ -374,83 +392,49 @@ export function HeroStory() {
           <div
             ref={showcaseRef}
             style={{ backfaceVisibility: 'hidden' }}
-            className="relative flex w-full max-w-[min(calc(100%-16px),430px)] flex-col overflow-hidden rounded-2xl border border-[#e3eaf3] bg-white shadow-[0_18px_48px_rgba(20,43,71,0.12)] will-change-[transform,opacity] min-[600px]:block min-[600px]:aspect-[4/3] min-[600px]:max-h-[calc(100svh-var(--header-h,64px)-5rem)] min-[600px]:max-w-[min(calc(100%-48px),920px)] min-[600px]:rounded-[28px] short-landscape:block! short-landscape:h-auto! short-landscape:aspect-[4/3]! short-landscape:max-h-[calc(100svh-var(--header-h,64px)-2rem)]! short-landscape:w-auto! motion-reduce:transform-none! motion-reduce:opacity-100!"
+            className="relative w-full max-w-[420px] overflow-hidden rounded-2xl border border-[#e3eaf3] bg-white p-2.5 shadow-[0_18px_48px_rgba(20,43,71,0.12)] will-change-[transform,opacity] sm:max-w-[880px] sm:rounded-[28px] sm:p-6 motion-reduce:transform-none! motion-reduce:opacity-100!"
           >
-            {/* Mobile Portrait: sharp Pick item (face uncropped) + bottom 2-column full unblurred photos */}
             <div
               ref={repairParallaxRef}
               style={{ backfaceVisibility: 'hidden' }}
-              className="flex w-full flex-col will-change-transform min-[600px]:block min-[600px]:h-full motion-reduce:transform-none!"
+              className="flex w-full flex-col will-change-transform motion-reduce:transform-none!"
             >
-              <div className="flex flex-col p-2.5 sm:p-3 min-[600px]:hidden short-landscape:hidden!">
-                <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-2">
-                  <span className="text-[18px] font-bold leading-none tracking-[-0.02em] text-[#0f172a]">
-                    Repair journey
-                  </span>
-                  <span className="whitespace-nowrap text-[12px] font-medium text-[#0b57d0]">
-                    Pickup to payment
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <div className="overflow-hidden rounded-xl bg-[#e8edf3]">
-                    <img
-                      src="/sharjah-repair/journey-pick.webp"
-                      alt="Pick item: washing machine loaded onto the pickup truck with customer handshake"
-                      loading="lazy"
-                      decoding="async"
-                      width={505}
-                      height={625}
-                      referrerPolicy="no-referrer"
-                      className="block aspect-[505/405] w-full object-cover object-bottom"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="overflow-hidden rounded-xl bg-white">
-                      <img
-                        src="/sharjah-repair/journey-repair.webp"
-                        alt="Repair item: technician repairing the washing machine in the workshop"
-                        loading="lazy"
-                        decoding="async"
-                        width={505}
-                        height={299}
-                        referrerPolicy="no-referrer"
-                        className="block aspect-[505/299] w-full object-cover"
-                      />
-                    </div>
-                    <div className="overflow-hidden rounded-xl bg-white">
-                      <img
-                        src="/sharjah-repair/journey-deliver.webp"
-                        alt="Deliver: technician installing the repaired washing machine in the customer's home"
-                        loading="lazy"
-                        decoding="async"
-                        width={505}
-                        height={299}
-                        referrerPolicy="no-referrer"
-                        className="block aspect-[505/299] w-full object-cover"
-                      />
-                    </div>
-                  </div>
-                </div>
+              <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-2 sm:pb-4">
+                <span className="text-[18px] font-bold leading-none tracking-[-0.02em] text-[#0f172a] sm:text-[26px]">
+                  Repair journey
+                </span>
+                <span className="whitespace-nowrap text-[12px] font-medium text-[#0b57d0] sm:text-base">
+                  Pickup to payment
+                </span>
               </div>
 
-              {/* Tablet, Desktop & Landscape: 4:3 Repair journey image (WebP) */}
-              <picture className="hidden size-full min-[600px]:block short-landscape:block!">
-                <source
-                  media="(max-width: 599px) and (orientation: portrait)"
-                  srcSet={TRANSPARENT_PIXEL}
-                />
-                <img
-                  src="/sharjah-repair/repair-journey-wide.webp"
-                  alt="Repair journey from pickup to payment: Pick item, Repair item, and Deliver"
-                  loading="lazy"
-                  decoding="async"
-                  width={1152}
-                  height={864}
-                  referrerPolicy="no-referrer"
-                  className="size-full object-contain"
-                />
-              </picture>
+              <ol className="grid grid-cols-3 gap-2 sm:gap-4">
+                {JOURNEY_CARDS.map((card) => (
+                  <li
+                    key={card.title}
+                    className="relative overflow-hidden rounded-xl bg-[#e8edf3] sm:rounded-2xl"
+                  >
+                    <img
+                      src={card.src}
+                      alt={card.alt}
+                      loading="lazy"
+                      decoding="async"
+                      width={640}
+                      height={640}
+                      referrerPolicy="no-referrer"
+                      className="block aspect-[4/5] w-full object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1b30]/85 via-[#0b1b30]/35 to-transparent px-2 pt-5 pb-2 sm:px-4 sm:pt-10 sm:pb-3.5">
+                      <p className="text-[12px] leading-tight font-semibold text-white sm:text-xl">
+                        {card.title}
+                      </p>
+                      <p className="mt-0.5 hidden text-sm leading-snug text-white/85 sm:block">
+                        {card.caption}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
