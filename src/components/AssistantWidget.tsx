@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { PHONE_DISPLAY, PHONE_HREF, WHATSAPP_HREF } from '../data/siteData';
+import { getOfflineReply } from '../lib/offlineAssistant';
 
 type AssistantMode = 'chat' | 'voice';
 type VoiceState = 'idle' | 'listening' | 'thinking' | 'speaking';
@@ -175,6 +176,9 @@ export function AssistantWidget() {
     if (audioUrlRef.current) {
       URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
     setPlayingMsgId(null);
     setVoiceState((prev) => (prev === 'speaking' ? 'idle' : prev));
@@ -339,8 +343,13 @@ export function AssistantWidget() {
             false
           );
         }
-      } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
+      } catch {
+        const fallbackMsg: ChatMessage = {
+          id: makeId(),
+          role: 'assistant',
+          text: getOfflineReply(text),
+        };
+        setMessages((prev) => [...prev, fallbackMsg]);
       } finally {
         setIsSending(false);
       }
@@ -577,7 +586,17 @@ export function AssistantWidget() {
           false
         );
       } catch (err) {
-        setErrorMsg(err instanceof Error ? err.message : 'Could not play audio.');
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(msg.text);
+          utterance.lang = 'en-US';
+          utterance.onend = () => setPlayingMsgId((cur) => (cur === msg.id ? null : cur));
+          utterance.onerror = () => setPlayingMsgId((cur) => (cur === msg.id ? null : cur));
+          setPlayingMsgId(msg.id);
+          window.speechSynthesis.speak(utterance);
+        } else {
+          setErrorMsg(err instanceof Error ? err.message : 'Could not play audio.');
+        }
       } finally {
         setLoadingTtsId(null);
       }
