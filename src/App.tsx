@@ -91,6 +91,7 @@ export default function App() {
             <RepairImage
               key={selectedMachine.art}
               name={selectedMachine.art}
+              small={`${selectedMachine.art}-sm`}
               alt={selectedMachine.alt}
               className="aspect-[1.65] w-full rounded-[16px] object-cover sm:rounded-[20px]"
             />

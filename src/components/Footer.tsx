@@ -1,5 +1,7 @@
 import {
   CONTAINER_CLASS,
+  CONTACT_EMAIL,
+  CONTACT_EMAIL_HREF,
   MAP_EMBED_URL,
   MAP_SEARCH_URL,
   NAV_GROUPS,
@@ -15,8 +17,9 @@ export function Footer() {
     <footer className="bg-[#f8f9fa]">
       <div className={`${CONTAINER_CLASS} py-9`}>
         <section
+          id="contact"
           aria-labelledby="contact-title"
-          className="mb-8 grid gap-5 overflow-hidden rounded-[22px] border border-[#d3e3fd] bg-[#e8f0fe] p-4 sm:gap-6 sm:rounded-[28px] sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:items-center"
+          className="mb-8 grid scroll-mt-28 gap-5 overflow-hidden rounded-[22px] border border-[#d3e3fd] bg-[#e8f0fe] p-4 sm:scroll-mt-32 sm:gap-6 sm:rounded-[28px] sm:p-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:items-center"
         >
           <div>
             <h2
@@ -28,20 +31,27 @@ export function Footer() {
             <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-[#3c4043] sm:mt-3 sm:text-base">
               Call Fazal A/C Shop to tell us what’s wrong and arrange pickup or return in Sharjah.
             </p>
-            <div className="mt-4 flex flex-col items-start gap-y-2 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4">
+            <div className="mt-4 flex flex-col items-stretch gap-2.5 sm:mt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-3">
               <a href={PHONE_HREF} className={`${PRIMARY_BUTTON_CLASS} w-full gap-2 sm:w-auto`}>
                 <Icon name="phone" size={19} />
                 <bdi dir="ltr">{PHONE_DISPLAY}</bdi>
               </a>
               <a
-                href={MAP_SEARCH_URL}
-                className={`${TEXT_LINK_CLASS} w-fit text-sm`}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={CONTACT_EMAIL_HREF}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#a8c7fa] bg-white px-5 text-sm font-medium text-[#174ea6] transition-colors hover:bg-[#f4f8ff] sm:text-base"
               >
-                <Icon name="pin" size={18} /> View Sharjah on Google Maps
+                <Icon name="mail" size={18} />
+                <span className="break-all">{CONTACT_EMAIL}</span>
               </a>
             </div>
+            <a
+              href={MAP_SEARCH_URL}
+              className={`${TEXT_LINK_CLASS} mt-1 w-fit text-sm`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="pin" size={18} /> View Sharjah on Google Maps
+            </a>
           </div>
 
           <figure className="overflow-hidden rounded-[16px] border border-[#ccd9e9] bg-white sm:rounded-[20px]">
@@ -75,10 +85,26 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-5">
-          <a href="#top" className="flex min-h-11 items-center">
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-5">
+          <a href="#top" className="flex min-h-11 w-fit items-center">
             <BrandMark />
           </a>
+          <div className="flex flex-col gap-0.5 text-sm text-[#3c4043] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+            <a
+              href={PHONE_HREF}
+              className="inline-flex min-h-10 w-fit items-center gap-2 hover:text-[#0b57d0] hover:underline"
+            >
+              <Icon name="phone" size={16} />
+              <bdi dir="ltr">{PHONE_DISPLAY}</bdi>
+            </a>
+            <a
+              href={CONTACT_EMAIL_HREF}
+              className="inline-flex min-h-10 w-fit items-center gap-2 hover:text-[#0b57d0] hover:underline"
+            >
+              <Icon name="mail" size={16} />
+              <span className="break-all">{CONTACT_EMAIL}</span>
+            </a>
+          </div>
           <p className="flex min-h-11 flex-wrap items-center gap-x-2 text-sm text-[#3c4043]">
             Washing machine repair in Sharjah, UAE
           </p>

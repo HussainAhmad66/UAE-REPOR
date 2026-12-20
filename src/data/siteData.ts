@@ -9,6 +9,7 @@ export type IconName =
   | 'phone'
   | 'whatsapp'
   | 'pin'
+  | 'mail'
   | 'check'
   | 'pause'
   | 'play'
@@ -57,6 +58,8 @@ export interface NavGroup {
 export const SITE_NAME = 'Fazal A/C Shop';
 export const PHONE_DISPLAY = '+971 58 631 8746';
 export const PHONE_HREF = 'tel:+971586318746';
+export const CONTACT_EMAIL = 'contact@fazalit.tech';
+export const CONTACT_EMAIL_HREF = `mailto:${CONTACT_EMAIL}`;
 export const WHATSAPP_HREF =
   'https://wa.me/971586318746?text=Hello%20Fazal%20A%2FC%20Shop%2C%20I%20need%20washing%20machine%20repair%20in%20Sharjah.';
 export const MAP_QUERY = 'Sharjah%2C%20United%20Arab%20Emirates';
@@ -246,6 +249,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       ['Frequently asked questions', '#faqs'],
       ['What to prepare', '#get-started'],
+      ['Phone and email contact', '#contact'],
     ],
   },
 ];

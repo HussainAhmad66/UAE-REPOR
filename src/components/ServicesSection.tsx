@@ -50,6 +50,9 @@ function FaultCard({
         <div className="mx-4 mb-4 overflow-hidden rounded-2xl sm:mx-8 sm:mb-8">
           <RepairImage
             name={product.art}
+            small={`${product.art}-sm`}
+            width={620}
+            height={492}
             alt={REPAIR_STEPS[index].alt}
             className="h-[190px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] sm:h-[285px] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
@@ -83,6 +86,7 @@ function FaultCard({
       >
         <RepairImage
           name={product.detail}
+          small={`${product.detail}-sm`}
           alt="Washing machine repair"
           className="mb-4 h-[112px] w-[82%] rounded-2xl object-cover sm:mb-5 sm:h-[165px] sm:w-[72%]"
         />
@@ -126,7 +130,7 @@ export function RepairJourneyBanner() {
             trigger: section,
             start: 'top 80%',
             end: 'bottom bottom',
-            scrub: 0.65,
+            scrub: isMobile ? 0.2 : 0.65,
             invalidateOnRefresh: true,
           },
         });
@@ -194,7 +198,7 @@ export function RepairJourneyBanner() {
       ref={sectionRef}
       id="repair-videos"
       aria-labelledby="repair-journey-title"
-      className="relative h-[135svh] scroll-mt-28 bg-white sm:h-[175svh] sm:scroll-mt-32 short-landscape:h-[120svh] motion-reduce:h-auto"
+      className="relative h-[118svh] scroll-mt-28 bg-white sm:h-[175svh] sm:scroll-mt-32 short-landscape:h-[120svh] motion-reduce:h-auto"
     >
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden pt-[var(--header-h,64px)] motion-reduce:relative motion-reduce:h-auto motion-reduce:pt-0 motion-reduce:py-12 md:motion-reduce:py-20">
         <div className={`${CONTAINER_CLASS} flex w-full flex-col items-center py-3 sm:py-6 short-landscape:py-2`}>
@@ -227,6 +231,8 @@ export function RepairJourneyBanner() {
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
+                  width={896}
+                  height={1200}
                   className="block aspect-[3/4] w-full max-h-[calc(100svh-var(--header-h,64px)-5.75rem)] object-cover object-center min-[600px]:aspect-video min-[600px]:max-h-[calc(100svh-var(--header-h,64px)-7.5rem)] min-[600px]:object-contain short-landscape:aspect-video! short-landscape:object-contain!"
                 />
               </picture>
@@ -269,6 +275,9 @@ export function ServicesSection({
           <figure className="grid min-w-0 place-items-center lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <RepairImage
               name="washer-and-toolkit"
+              small="washer-and-toolkit-sm"
+              width={1084}
+              height={752}
               alt="A silver front-load washing machine with its door open beside a repair toolkit"
               className="aspect-[271/188] w-full max-w-[700px] object-contain"
             />

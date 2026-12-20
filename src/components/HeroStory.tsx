@@ -10,6 +10,13 @@ import {
 import { Icon, RepairImage } from './Icon';
 
 gsap.registerPlugin(ScrollTrigger);
+// Mobile browsers resize the viewport as the address bar hides; refreshing
+// ScrollTrigger on every resize causes visible jumps mid-scroll on phones.
+ScrollTrigger.config({ ignoreMobileResize: true });
+
+// 1x1 transparent GIF: keeps portrait phones from downloading the wide desktop journey image.
+const TRANSPARENT_PIXEL =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 export function HeroStory() {
   const rootRef = useRef<HTMLElement>(null);
@@ -73,7 +80,7 @@ export function HeroStory() {
             trigger: stage1,
             start: () => `top ${Math.round(header?.getBoundingClientRect().height ?? 0)}px`,
             end: 'bottom bottom',
-            scrub: 0.6,
+            scrub: isMobile ? 0.2 : 0.6,
             invalidateOnRefresh: true,
             onRefresh: positionIntroAnchor,
             onUpdate: (self) => {
@@ -169,7 +176,7 @@ export function HeroStory() {
             trigger: stage2,
             start: 'top 85%',
             end: 'bottom bottom',
-            scrub: 0.7,
+            scrub: isMobile ? 0.2 : 0.7,
             invalidateOnRefresh: true,
           },
         });
@@ -246,7 +253,7 @@ export function HeroStory() {
       {/* IMAGE 1 STAGE: Sticky hero heading + borderless GSAP ScrollTrigger storefront zoom */}
       <div
         ref={stage1Ref}
-        className="relative h-[225svh] bg-white motion-reduce:h-auto"
+        className="relative h-[165svh] bg-white sm:h-[225svh] motion-reduce:h-auto"
       >
         <span
           ref={introAnchorRef}
@@ -311,8 +318,12 @@ export function HeroStory() {
             >
               <RepairImage
                 name="hero-fazal-storefront"
+                small="hero-fazal-storefront-sm"
                 alt="Fazal A/C Shop in Sharjah, with its yellow sign above the entrance"
                 className="size-full object-cover object-[50%_18%] sm:object-[50%_12%]"
+                width={1344}
+                height={756}
+                fetchPriority="high"
                 eager
               />
             </div>
@@ -364,7 +375,7 @@ export function HeroStory() {
       {/* IMAGE 2 STAGE: Sticky Repair journey showcase */}
       <div
         ref={stage2Ref}
-        className="relative z-[4] h-[165svh] bg-white sm:h-[185svh] motion-reduce:h-auto"
+        className="relative z-[4] h-[135svh] bg-white sm:h-[185svh] motion-reduce:h-auto"
       >
         <div className="sticky top-0 grid h-[100svh] place-items-center overflow-hidden bg-white px-3 pt-[calc(var(--header-h,64px)+0.5rem)] pb-6 sm:px-8 sm:pt-[calc(var(--header-h,64px)+1rem)] sm:pb-8 motion-reduce:relative motion-reduce:h-auto motion-reduce:min-h-[min(55svh,36rem)] motion-reduce:py-12">
           <div
@@ -393,8 +404,10 @@ export function HeroStory() {
                     <img
                       src="/sharjah-repair/journey-pick.webp"
                       alt="Pick item: washing machine loaded onto the pickup truck with customer handshake"
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
+                      width={505}
+                      height={625}
                       referrerPolicy="no-referrer"
                       className="block aspect-[505/405] w-full object-cover object-bottom"
                     />
@@ -404,8 +417,10 @@ export function HeroStory() {
                       <img
                         src="/sharjah-repair/journey-repair.webp"
                         alt="Repair item: technician repairing the washing machine in the workshop"
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
+                        width={505}
+                        height={299}
                         referrerPolicy="no-referrer"
                         className="block aspect-[505/299] w-full object-cover"
                       />
@@ -414,8 +429,10 @@ export function HeroStory() {
                       <img
                         src="/sharjah-repair/journey-deliver.webp"
                         alt="Deliver: technician installing the repaired washing machine in the customer's home"
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
+                        width={505}
+                        height={299}
                         referrerPolicy="no-referrer"
                         className="block aspect-[505/299] w-full object-cover"
                       />
@@ -424,15 +441,23 @@ export function HeroStory() {
                 </div>
               </div>
 
-              {/* Tablet, Desktop & Landscape: exact original 4:3 Repair journey image */}
-              <img
-                src="/assets/aistudio/image_49325da2.png"
-                alt="Repair journey from pickup to payment: Pick item, Repair item, and Deliver"
-                loading="eager"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="hidden size-full object-contain min-[600px]:block short-landscape:block!"
-              />
+              {/* Tablet, Desktop & Landscape: 4:3 Repair journey image (WebP) */}
+              <picture className="hidden size-full min-[600px]:block short-landscape:block!">
+                <source
+                  media="(max-width: 599px) and (orientation: portrait)"
+                  srcSet={TRANSPARENT_PIXEL}
+                />
+                <img
+                  src="/sharjah-repair/repair-journey-wide.webp"
+                  alt="Repair journey from pickup to payment: Pick item, Repair item, and Deliver"
+                  loading="lazy"
+                  decoding="async"
+                  width={1152}
+                  height={864}
+                  referrerPolicy="no-referrer"
+                  className="size-full object-contain"
+                />
+              </picture>
             </div>
           </div>
         </div>
