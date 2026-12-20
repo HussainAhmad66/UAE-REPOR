@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AssistantWidget } from './components/AssistantWidget';
 import { BrandsMarquee } from './components/BrandsMarquee';
 import { ChecklistSection } from './components/ChecklistSection';
+import { CustomerCareSection } from './components/CustomerCareSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroStory } from './components/HeroStory';
@@ -148,6 +149,8 @@ export default function App() {
             ))}
           </div>
         </section>
+
+        <CustomerCareSection />
       </main>
 
       <Footer />
