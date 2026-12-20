@@ -9,6 +9,7 @@ export type IconName =
   | 'phone'
   | 'whatsapp'
   | 'pin'
+  | 'mail'
   | 'check'
   | 'pause'
   | 'play'
@@ -57,11 +58,15 @@ export interface NavGroup {
 export const SITE_NAME = 'Fazal A/C Shop';
 export const PHONE_DISPLAY = '+971 58 631 8746';
 export const PHONE_HREF = 'tel:+971586318746';
+export const CONTACT_EMAIL = 'contact@fazalit.tech';
+export const CONTACT_EMAIL_HREF = `mailto:${CONTACT_EMAIL}`;
 export const WHATSAPP_HREF =
   'https://wa.me/971586318746?text=Hello%20Fazal%20A%2FC%20Shop%2C%20I%20need%20washing%20machine%20repair%20in%20Sharjah.';
-export const MAP_QUERY = 'Sharjah%2C%20United%20Arab%20Emirates';
+export const SHOP_ADDRESS =
+  '8CMG+Q23 - Al Shahba - Mughaider Suburb - Sharjah - United Arab Emirates';
+export const MAP_QUERY = encodeURIComponent(SHOP_ADDRESS);
 export const MAP_SEARCH_URL = `https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}&hl=en`;
-export const MAP_EMBED_URL = `https://maps.google.com/maps?q=${MAP_QUERY}&z=12&hl=en&output=embed`;
+export const MAP_EMBED_URL = `https://maps.google.com/maps?q=${MAP_QUERY}&z=15&hl=en&output=embed`;
 
 export const CONTAINER_CLASS = 'mx-auto w-full max-w-[1360px] px-4 sm:px-8 lg:px-14';
 export const SECTION_TITLE_CLASS =
@@ -246,6 +251,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       ['Frequently asked questions', '#faqs'],
       ['What to prepare', '#get-started'],
+      ['Customer care & contact form', '#contact'],
     ],
   },
 ];

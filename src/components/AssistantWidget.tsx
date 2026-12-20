@@ -112,6 +112,7 @@ function formatTimer(seconds: number): string {
 
 export function AssistantWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isFabVisible, setIsFabVisible] = useState(false);
   const [mode, setMode] = useState<AssistantMode>('chat');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -148,6 +149,30 @@ export function AssistantWidget() {
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  // Keep the hero section clean: the assistant button only appears after the hero scrolls away.
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      setIsFabVisible(window.scrollY > window.innerHeight * 0.7);
+    };
+    const onScrollOrResize = () => {
+      if (!raf) {
+        raf = window.requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
+
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen && mode === 'chat') {
@@ -657,9 +682,15 @@ export function AssistantWidget() {
 
   return (
     <>
-      {/* Floating Right-Side Assistant Button */}
+      {/* Floating Right-Side Assistant Button (appears after the hero scrolls away) */}
       {!isOpen && (
-        <div className="group/fab fixed right-4 bottom-4 z-[60] flex items-center gap-2.5 sm:right-6 sm:bottom-6">
+        <div
+          inert={!isFabVisible}
+          aria-hidden={!isFabVisible}
+          className={`group/fab fixed right-4 bottom-4 z-[60] flex items-center gap-2.5 transition-[opacity,transform] duration-300 ease-out sm:right-6 sm:bottom-6 ${
+            isFabVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+          }`}
+        >
           <span
             aria-hidden="true"
             className="pointer-events-none hidden rounded-full border border-[#dce4ef] bg-white/95 px-3 py-1.5 text-xs font-medium text-[#0f172a] shadow-[0_8px_24px_rgba(15,23,42,0.12)] backdrop-blur-sm opacity-0 transition-opacity duration-200 sm:block group-hover/fab:opacity-100"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AssistantWidget } from './components/AssistantWidget';
 import { BrandsMarquee } from './components/BrandsMarquee';
 import { ChecklistSection } from './components/ChecklistSection';
+import { CustomerCareSection } from './components/CustomerCareSection';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroStory } from './components/HeroStory';
@@ -91,6 +92,7 @@ export default function App() {
             <RepairImage
               key={selectedMachine.art}
               name={selectedMachine.art}
+              small={`${selectedMachine.art}-sm`}
               alt={selectedMachine.alt}
               className="aspect-[1.65] w-full rounded-[16px] object-cover sm:rounded-[20px]"
             />
@@ -147,6 +149,8 @@ export default function App() {
             ))}
           </div>
         </section>
+
+        <CustomerCareSection />
       </main>
 
       <Footer />

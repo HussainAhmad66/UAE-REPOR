@@ -14,6 +14,7 @@ const ICON_PATHS: Record<IconName, string> = {
   whatsapp:
     'M12 3a9 9 0 0 0-7.79 13.5L3 21l4.66-1.22A9 9 0 1 0 12 3Zm4.42 12.66c-.19.53-1.1 1.02-1.52 1.08-.39.06-.88.08-1.42-.09-.33-.1-.75-.24-1.29-.47-2.27-.98-3.75-3.27-3.86-3.42-.11-.15-.92-1.22-.92-2.33s.58-1.65.79-1.88c.2-.22.45-.28.6-.28h.43c.14 0 .32-.05.5.38.19.45.64 1.56.69 1.67.06.11.09.24.02.39-.08.15-.11.24-.23.37-.11.13-.24.3-.34.4-.11.11-.23.24-.1.47.13.22.59.97 1.26 1.57.87.77 1.6 1.01 1.82 1.12.23.11.36.09.49-.06.13-.15.56-.65.71-.88.15-.22.3-.19.51-.11.2.07 1.3.61 1.52.72.22.11.37.17.43.26.05.09.05.53-.13 1.05Z',
   pin: 'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  mail: 'M3.5 6h17v12h-17V6Zm.5 1 8 6 8-6',
   check: 'm5 12 4 4L19 6',
   pause: 'M9 5v14m6-14v14',
   play: 'm8 5 12 7-12 7Z',
@@ -83,6 +84,9 @@ interface RepairImageProps {
   small?: string;
   medium?: string;
   format?: 'webp' | 'png';
+  width?: number;
+  height?: number;
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function RepairImage({
@@ -93,6 +97,9 @@ export function RepairImage({
   small,
   medium,
   format = 'webp',
+  width,
+  height,
+  fetchPriority,
 }: RepairImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -112,7 +119,10 @@ export function RepairImage({
       alt={alt}
       className={className}
       loading={eager ? 'eager' : 'lazy'}
+      fetchPriority={fetchPriority}
       decoding="async"
+      width={width}
+      height={height}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
