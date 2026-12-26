@@ -1,32 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant short-landscape (@media (orientation: landscape) and (max-height: 540px));
-
-@theme inline {
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-:root {
-  --anatomy-paper: #ffffff;
-  --anatomy-mist: #f3f6fb;
-  --anatomy-ink: #14213a;
-  --anatomy-muted: #52607a;
-  --anatomy-line: #d7e0ec;
-  --anatomy-blue: #0b57d0;
-  --anatomy-blue-soft: #e8f0fe;
-}
-
-.eyebrow {
-  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-}
-
-html[lang="ar"] .eyebrow {
-  font-family: "Noto Sans Arabic", "Google Sans Flex", sans-serif;
-  letter-spacing: 0;
-  text-transform: none;
-}
+@custom-variant split ([data-anatomy-split] &);
 
 @layer base {
   html {

@@ -386,6 +386,7 @@ const AR: Record<string, string> = {
   'Fig. 01': 'شكل 01',
   'Isometric · 1 of 1': 'أيزومتري · 1 من 1',
   'Dashed lines mark assembly guides': 'الخطوط المتقطعة تشير إلى أدلة التجميع',
+  'Dashed lines show how the parts fit together.': 'الخطوط المتقطعة توضّح كيفية تركيب القطع معًا.',
   'Animated exploded view of a front-load washing machine separating into its parts': 'عرض مُفكَّك متحرك لغسالة أمامية تتباعد فيه القطع',
   'Preparing the diagram…': 'جارٍ تجهيز الرسم…',
   'Step {step}: {title}': 'الخطوة {step}: {title}',

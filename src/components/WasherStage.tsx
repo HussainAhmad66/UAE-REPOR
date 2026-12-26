@@ -6,7 +6,6 @@ import {
   ANATOMY_CHAPTERS,
   ANATOMY_PINS,
   WASHER_PARTS,
-  WASHPART_COUNT,
 } from '../data/washerAnatomy';
 import { useI18n } from '../i18n';
 import { Icon } from './Icon';
@@ -17,6 +16,10 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const SRC_W = WASHER_IMAGE.width;
 const SRC_H = WASHER_IMAGE.height;
 const LAST_CHAPTER = ANATOMY_CHAPTERS.length - 1;
+
+/** Layout switches to the side-by-side narrative + diagram arrangement. */
+const SPLIT_QUERY =
+  '(min-width: 1024px), (min-width: 720px) and (orientation: landscape) and (min-height: 560px), (orientation: landscape) and (max-height: 559px)';
 
 const chapterForProgress = (progress: number) => {
   for (let i = ANATOMY_CHAPTERS.length - 1; i >= 0; i--) {
@@ -47,8 +50,19 @@ export function WasherStage() {
   const [fit, setFit] = useState<Fit>({ k: 0, ox: 0, oy: 0 });
   const [ready, setReady] = useState(false);
   const [chapterIndex, setChapterIndex] = useState(0);
+  const [split, setSplit] = useState<boolean>(() =>
+    typeof window === 'undefined' ? true : window.matchMedia(SPLIT_QUERY).matches
+  );
 
   const chapter = ANATOMY_CHAPTERS[chapterIndex];
+
+  useEffect(() => {
+    const query = window.matchMedia(SPLIT_QUERY);
+    const onChange = (event: MediaQueryListEvent) => setSplit(event.matches);
+    setSplit(query.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
 
   // ── Fit the 1152×864 canvas inside the diagram panel ──────────────────
   useLayoutEffect(() => {
@@ -192,8 +206,26 @@ export function WasherStage() {
         });
       }, section);
 
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 1023px)', () => buildScene(true));
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () => buildScene(false));
+    const noPreference = '(prefers-reduced-motion: no-preference)';
+    // Side-by-side layout: desktop, landscape tablets and short landscape screens.
+    mm.add(`${noPreference} and (min-width: 1024px)`, () => buildScene(false));
+    mm.add(
+      `${noPreference} and (min-width: 720px) and (max-width: 1023px) and (orientation: landscape) and (min-height: 560px)`,
+      () => buildScene(false)
+    );
+    mm.add(
+      `${noPreference} and (orientation: landscape) and (max-height: 559px)`,
+      () => buildScene(false)
+    );
+    // Stacked layout: phones and portrait tablets.
+    mm.add(
+      `${noPreference} and (max-width: 1023px) and (orientation: portrait)`,
+      () => buildScene(true)
+    );
+    mm.add(
+      `${noPreference} and (max-width: 719px) and (orientation: landscape) and (min-height: 560px)`,
+      () => buildScene(true)
+    );
 
     let active = true;
     document.fonts?.ready?.then(() => {
@@ -225,9 +257,19 @@ export function WasherStage() {
           : target.range[0] + span * 0.55;
     const scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const root = document.documentElement;
+    if (reduced) {
+      const previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo({ top: section.offsetTop + scrollable * progress });
+      window.requestAnimationFrame(() => {
+        root.style.scrollBehavior = previous;
+      });
+      return;
+    }
     window.scrollTo({
       top: section.offsetTop + scrollable * progress,
-      behavior: reduced ? 'auto' : 'smooth',
+      behavior: 'smooth',
     });
   }, []);
 
@@ -235,62 +277,60 @@ export function WasherStage() {
     <section
       ref={sectionRef}
       aria-labelledby="anatomy-scene-title"
-      className="relative h-[620svh] bg-[var(--anatomy-paper)] lg:h-[560svh]"
+      data-anatomy-split={split ? 'true' : undefined}
+      className="relative h-[620svh] bg-white lg:h-[560svh]"
     >
       <h2 id="anatomy-scene-title" className="sr-only">
         {t('Scroll-driven teardown of a front-load washing machine')}
       </h2>
 
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
-        <div className="mx-auto grid h-full w-full max-w-[1680px] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] pt-[calc(var(--header-h,64px)+10px)] lg:grid-cols-[400px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:pt-0 xl:grid-cols-[470px_minmax(0,1fr)]">
+        <div className="mx-auto grid h-full w-full max-w-[1360px] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto] px-0 pt-[calc(var(--header-h,64px)+10px)] sm:px-8 split:grid-cols-[320px_minmax(0,1fr)] split:grid-rows-[minmax(0,1fr)] split:pt-0 split:pb-6 lg:grid-cols-[400px_minmax(0,1fr)] xl:grid-cols-[470px_minmax(0,1fr)] xl:px-14">
           {/* ── Narrative column ─────────────────────────────────────── */}
-          <div className="flex flex-col px-4 sm:px-7 lg:col-start-1 lg:row-start-1 lg:h-full lg:justify-between lg:gap-5 lg:px-10 lg:pb-6 lg:pt-[calc(var(--header-h,64px)+20px)] xl:px-14">
+          <div className="flex flex-col px-4 sm:px-0 split:col-start-1 split:row-start-1 split:h-full split:justify-between split:gap-5 split:pb-4 split:pe-5 split:pt-[calc(var(--header-h,64px)+26px)] lg:pe-6 xl:pe-10 short-landscape:justify-center short-landscape:gap-0 short-landscape:pt-[calc(var(--header-h,64px)+6px)] short-landscape:pb-2">
             <div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <p className="eyebrow text-[11px] font-medium text-[var(--anatomy-blue)]">
-                  {t('Field manual · Front-load washer')}
+                <p className="text-sm font-medium text-[#0b57d0]">
+                  {t('Step {step} of {total}', { step: chapter.step, total: LAST_CHAPTER })}
                 </p>
-                <span aria-hidden="true" className="hidden h-px w-6 bg-[var(--anatomy-line)] sm:block" />
-                <p className="eyebrow hidden text-[11px] text-[var(--anatomy-muted)] sm:block">
-                  {t('29 parts')}
-                </p>
+                <span aria-hidden="true" className="hidden h-1 w-1 rounded-full bg-[#bdc1c6] sm:block" />
+                <p className="hidden text-sm text-[#3c4043] sm:block short-landscape:hidden!">{t('29 parts')}</p>
               </div>
 
-              <div key={chapter.id} className="mt-3 min-h-[9.75rem] sm:min-h-[10.5rem] motion-safe:animate-[anatomy-chapter-in_0.45s_cubic-bezier(0.16,1,0.3,1)_both] lg:mt-5 lg:min-h-[15.5rem]">
-                <p className="eyebrow flex items-center gap-2 text-[11px] font-medium text-[var(--anatomy-muted)]">
-                  <span>{t('Step {step} of {total}', { step: chapter.step, total: LAST_CHAPTER })}</span>
-                  <span aria-hidden="true" className="h-px w-5 bg-[var(--anatomy-line)]" />
-                </p>
-                <h3 className="mt-2 text-balance text-[26px] leading-[1.12] font-semibold tracking-[-0.02em] text-[var(--anatomy-ink)] sm:text-[32px] lg:mt-3 lg:text-[40px] lg:leading-[1.08] xl:text-[46px]">
+              <div
+                key={chapter.id}
+                className="mt-2 min-h-[9.75rem] sm:min-h-[10.5rem] motion-safe:animate-[anatomy-chapter-in_0.45s_cubic-bezier(0.16,1,0.3,1)_both] split:mt-3 split:min-h-[15.5rem] short-landscape:mt-1 short-landscape:min-h-0"
+              >
+                <h3 className="text-balance text-[26px] leading-[1.15] font-semibold tracking-[-0.01em] text-[#202124] sm:text-[32px] split:text-[32px] lg:text-[38px] lg:leading-[1.15] xl:text-[42px] short-landscape:text-[22px]!">
                   {t(chapter.title)}
                 </h3>
-                <p className="mt-2.5 max-w-[46ch] text-[14px] leading-[1.55] text-[var(--anatomy-muted)] sm:text-[15px] lg:mt-4 lg:text-[17px] lg:leading-[1.6]">
+                <p className="mt-2.5 max-w-[46ch] text-sm leading-relaxed text-[#3c4043] sm:text-[15px] split:mt-3.5 split:text-base short-landscape:hidden!">
                   {t(chapter.body)}
                 </p>
 
                 {chapter.chips.length > 0 ? (
-                  <ul className="mt-4 hidden flex-wrap gap-1.5 lg:flex" aria-label={t('Parts in this step')}>
+                  <ul className="mt-4 hidden flex-wrap gap-1.5 split:flex short-landscape:hidden!" aria-label={t('Parts in this step')}>
                     {chapter.chips.map((chip) => (
                       <li
                         key={chip}
-                        className="eyebrow rounded-full border border-[var(--anatomy-line)] bg-white px-2.5 py-1 text-[10.5px] font-medium text-[var(--anatomy-muted)]"
+                        className="rounded-full bg-[#f1f3f4] px-3 py-1 text-[13px] text-[#3c4043]"
                       >
                         {t(chip)}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <ul className="mt-5 hidden gap-2 lg:grid" aria-label={t('Inspection points')}>
+                  <ul className="mt-4 hidden gap-2.5 split:grid short-landscape:hidden!" aria-label={t('Inspection points')}>
                     {ANATOMY_PINS.map((pin, index) => (
                       <li key={pin.label} className="flex items-start gap-3">
-                        <span className="eyebrow mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[var(--anatomy-blue-soft)] text-[10.5px] font-medium text-[var(--anatomy-blue)]">
+                        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#e8f0fe] text-xs font-semibold text-[#174ea6]">
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[15px] leading-snug font-medium text-[var(--anatomy-ink)]">
+                          <span className="block text-[15px] leading-snug font-medium text-[#202124]">
                             {t(pin.label)}
                           </span>
-                          <span className="mt-0.5 block text-[13px] leading-[1.45] text-[var(--anatomy-muted)] [@media(max-height:840px)]:hidden">
+                          <span className="mt-0.5 block text-[13px] leading-[1.45] text-[#3c4043] [@media(max-height:840px)]:hidden">
                             {t(pin.note)}
                           </span>
                         </span>
@@ -301,8 +341,8 @@ export function WasherStage() {
               </div>
 
               {chapterIndex === 0 ? (
-                <p className="mt-3 hidden items-center gap-2 text-[13px] font-medium text-[var(--anatomy-ink)] lg:inline-flex">
-                  <span className="motion-safe:animate-[anatomy-scroll-cue_1.8s_ease-in-out_infinite] text-[var(--anatomy-blue)]">
+                <p className="mt-3 hidden items-center gap-2 text-sm font-medium text-[#0b57d0] split:inline-flex short-landscape:hidden!">
+                  <span className="motion-safe:animate-[anatomy-scroll-cue_1.8s_ease-in-out_infinite]">
                     <Icon name="down" size={18} />
                   </span>
                   {t('Scroll to disassemble')}
@@ -311,17 +351,17 @@ export function WasherStage() {
             </div>
 
             {/* Desktop chapter rail */}
-            <nav aria-label={t('Teardown steps')} className="hidden lg:block rtl:lg:mb-16">
+            <nav aria-label={t('Teardown steps')} className="hidden split:block rtl:split:mb-14 short-landscape:hidden!">
               <ol className="relative flex flex-col">
                 <span
                   aria-hidden="true"
-                  className="absolute start-[7px] top-3 bottom-3 w-px bg-[var(--anatomy-line)]"
+                  className="absolute start-[3px] top-3 bottom-3 w-0.5 rounded-full bg-[#e8eaed]"
                 />
                 <span
                   ref={railFillDesktopRef}
                   aria-hidden="true"
                   style={{ transform: 'scaleY(0)' }}
-                  className="absolute start-[7px] top-3 bottom-3 w-px origin-top bg-[var(--anatomy-blue)]"
+                  className="absolute start-[3px] top-3 bottom-3 w-0.5 origin-top rounded-full bg-[#0b57d0]"
                 />
                 {ANATOMY_CHAPTERS.map((item, index) => {
                   const active = index === chapterIndex;
@@ -331,28 +371,26 @@ export function WasherStage() {
                         type="button"
                         onClick={() => goToChapter(index)}
                         aria-current={active ? 'step' : undefined}
-                        className="group flex min-h-8 w-full items-center gap-3 rounded-lg py-0.5 pe-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--anatomy-blue)] [@media(max-height:840px)]:min-h-7"
+                        className="group flex min-h-7 w-full items-center gap-3 rounded-lg py-0.5 pe-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b57d0]"
                       >
                         <span
                           aria-hidden="true"
-                          className={`relative z-10 ms-1 size-[7px] shrink-0 rounded-full border transition-colors ${
-                            active
-                              ? 'border-[var(--anatomy-blue)] bg-[var(--anatomy-blue)]'
-                              : 'border-[var(--anatomy-line)] bg-white group-hover:border-[var(--anatomy-muted)]'
+                          className={`relative z-10 ms-0.5 size-1.5 shrink-0 rounded-full transition-colors ${
+                            active ? 'bg-[#0b57d0]' : 'bg-[#bdc1c6] group-hover:bg-[#80868b]'
                           }`}
                         />
                         <span
-                          className={`eyebrow w-5 shrink-0 text-[10.5px] tabular-nums ${
-                            active ? 'text-[var(--anatomy-blue)]' : 'text-[var(--anatomy-muted)]'
+                          className={`w-5 shrink-0 text-xs font-medium tabular-nums ${
+                            active ? 'text-[#0b57d0]' : 'text-[#5f6368]'
                           }`}
                         >
                           {item.step}
                         </span>
                         <span
-                          className={`truncate text-[14.5px] transition-colors ${
+                          className={`truncate text-[15px] transition-colors ${
                             active
-                              ? 'font-medium text-[var(--anatomy-ink)]'
-                              : 'text-[var(--anatomy-muted)] group-hover:text-[var(--anatomy-ink)]'
+                              ? 'font-semibold text-[#202124]'
+                              : 'text-[#3c4043] group-hover:text-[#202124]'
                           }`}
                         >
                           {t(item.title)}
@@ -366,167 +404,143 @@ export function WasherStage() {
           </div>
 
           {/* ── Diagram panel ────────────────────────────────────────── */}
-          <div className="relative min-h-0 px-3 pb-2 sm:px-5 lg:col-start-2 lg:row-start-1 lg:py-4 lg:pe-4 lg:ps-0 xl:py-5 xl:pe-5">
+          <div className="relative min-h-0 px-4 pb-2 sm:px-0 split:col-start-2 split:row-start-1">
             <div
               ref={viewportRef}
-              className="relative h-full w-full overflow-hidden rounded-[20px] border border-[var(--anatomy-line)] bg-[linear-gradient(180deg,#fcfdfe_0%,#eef3f9_100%)] lg:rounded-[28px]"
+              className="relative h-full w-full overflow-hidden rounded-[22px] bg-[#e8f0fe] sm:rounded-[28px]"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_1px_1px,rgba(20,33,58,0.10)_1px,transparent_0)] [background-size:26px_26px]"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,transparent_48%,rgba(20,33,58,0.07)_100%)]"
-              />
-
-              <p className="eyebrow pointer-events-none absolute start-3 top-3 z-30 text-[10px] font-medium text-[var(--anatomy-muted)] sm:start-5 sm:top-4 sm:text-[10.5px]">
-                {t('Fig. 01')}
-              </p>
-              <p className="eyebrow pointer-events-none absolute end-3 top-3 z-30 hidden text-[10px] text-[var(--anatomy-muted)] sm:end-5 sm:top-4 sm:block sm:text-[10.5px]">
-                {t('Isometric · 1 of 1')}
-              </p>
-              <p className="eyebrow pointer-events-none absolute bottom-3 start-3 z-30 hidden items-center gap-2 text-[10px] text-[var(--anatomy-muted)] sm:bottom-4 sm:start-5 sm:flex sm:text-[10.5px]">
-                <span aria-hidden="true" className="inline-flex w-6 items-center justify-between">
-                  <i className="h-px w-1.5 bg-[var(--anatomy-muted)]" />
-                  <i className="h-px w-1.5 bg-[var(--anatomy-muted)]" />
-                  <i className="h-px w-1.5 bg-[var(--anatomy-muted)]" />
-                </span>
-                {t('Dashed lines mark assembly guides')}
-              </p>
-
               {/* Canvas: clipped layers cut from the single source image */}
               <div ref={cameraRef} className="absolute inset-0" style={{ transformOrigin: '50% 50%' }}>
-              <div
-                ref={canvasRef}
-                role="img"
-                aria-label={t('Animated exploded view of a front-load washing machine separating into its parts')}
-                className="absolute top-0 left-0 origin-top-left"
-                style={{
-                  width: SRC_W,
-                  height: SRC_H,
-                  transform: `translate(${fit.ox}px, ${fit.oy}px) scale(${fit.k})`,
-                }}
-              >
                 <div
-                  ref={shadowRef}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute"
+                  ref={canvasRef}
+                  role="img"
+                  aria-label={t('Animated exploded view of a front-load washing machine separating into its parts')}
+                  className="absolute top-0 left-0 origin-top-left"
                   style={{
-                    left: 430,
-                    top: 628,
-                    width: 380,
-                    height: 92,
-                    zIndex: 4,
-                    background:
-                      'radial-gradient(ellipse at 50% 50%, rgba(20,33,58,0.34) 0%, rgba(20,33,58,0.16) 38%, rgba(20,33,58,0) 70%)',
+                    width: SRC_W,
+                    height: SRC_H,
+                    transform: `translate(${fit.ox}px, ${fit.oy}px) scale(${fit.k})`,
                   }}
-                />
+                >
+                  <div
+                    ref={shadowRef}
+                    aria-hidden="true"
+                    className="pointer-events-none absolute"
+                    style={{
+                      left: 430,
+                      top: 628,
+                      width: 380,
+                      height: 92,
+                      zIndex: 4,
+                      background:
+                        'radial-gradient(ellipse at 50% 50%, rgba(60,64,67,0.34) 0%, rgba(60,64,67,0.16) 38%, rgba(60,64,67,0) 70%)',
+                    }}
+                  />
 
-                {WASHER_PARTS.map((part) => {
-                  const clip = WASHER_CLIPS[part.id];
-                  if (!clip) return null;
-                  const url = `url("${WASHER_IMAGE.src}")`;
-                  const clipPath = `path('${clip.d}')`;
-                  return (
-                    <div
-                      key={part.id}
-                      ref={(el) => {
-                        layerRefs.current[part.id] = el;
-                      }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute bg-no-repeat transition-opacity duration-500"
-                      style={{
-                        left: clip.x,
-                        top: clip.y,
-                        width: clip.w,
-                        height: clip.h,
-                        zIndex: part.z,
-                        backgroundImage: url,
-                        backgroundSize: `${SRC_W}px ${SRC_H}px`,
-                        backgroundPosition: `${-clip.x}px ${-clip.y}px`,
-                        clipPath,
-                        WebkitClipPath: clipPath,
-                        transform: `translate(${part.assembled.dx}px, ${part.assembled.dy}px) rotate(${part.assembled.rot ?? 0}deg) scale(${part.assembled.scale ?? 1})`,
-                        transformOrigin: '50% 50%',
-                        opacity: ready ? 1 : 0,
-                      }}
-                    />
-                  );
-                })}
+                  {WASHER_PARTS.map((part) => {
+                    const clip = WASHER_CLIPS[part.id];
+                    if (!clip) return null;
+                    const url = `url("${WASHER_IMAGE.src}")`;
+                    const clipPath = `path('${clip.d}')`;
+                    return (
+                      <div
+                        key={part.id}
+                        ref={(el) => {
+                          layerRefs.current[part.id] = el;
+                        }}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bg-no-repeat transition-opacity duration-500"
+                        style={{
+                          left: clip.x,
+                          top: clip.y,
+                          width: clip.w,
+                          height: clip.h,
+                          zIndex: part.z,
+                          backgroundImage: url,
+                          backgroundSize: `${SRC_W}px ${SRC_H}px`,
+                          backgroundPosition: `${-clip.x}px ${-clip.y}px`,
+                          clipPath,
+                          WebkitClipPath: clipPath,
+                          transform: `translate(${part.assembled.dx}px, ${part.assembled.dy}px) rotate(${part.assembled.rot ?? 0}deg) scale(${part.assembled.scale ?? 1})`,
+                          transformOrigin: '50% 50%',
+                          opacity: ready ? 1 : 0,
+                        }}
+                      />
+                    );
+                  })}
 
-                {/* Dashed assembly guide lines from the source drawing */}
-                {(() => {
-                  const guide = WASHER_CLIPS.guides;
-                  return (
-                    <div
-                      ref={guidesRef}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute"
-                      style={{
-                        left: guide.x,
-                        top: guide.y,
-                        width: guide.w,
-                        height: guide.h,
-                        zIndex: 6,
-                        backgroundImage: `url("${WASHER_IMAGE.src}")`,
-                        backgroundSize: `${SRC_W}px ${SRC_H}px`,
-                        backgroundPosition: `${-guide.x}px ${-guide.y}px`,
-                        backgroundRepeat: 'no-repeat',
-                        clipPath: `path('${guide.d}')`,
-                        WebkitClipPath: `path('${guide.d}')`,
-                        opacity: 0,
-                      }}
-                    />
-                  );
-                })()}
-              </div>
+                  {/* Dashed assembly guide lines from the source drawing */}
+                  {(() => {
+                    const guide = WASHER_CLIPS.guides;
+                    return (
+                      <div
+                        ref={guidesRef}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute"
+                        style={{
+                          left: guide.x,
+                          top: guide.y,
+                          width: guide.w,
+                          height: guide.h,
+                          zIndex: 6,
+                          backgroundImage: `url("${WASHER_IMAGE.src}")`,
+                          backgroundSize: `${SRC_W}px ${SRC_H}px`,
+                          backgroundPosition: `${-guide.x}px ${-guide.y}px`,
+                          backgroundRepeat: 'no-repeat',
+                          clipPath: `path('${guide.d}')`,
+                          WebkitClipPath: `path('${guide.d}')`,
+                          opacity: 0,
+                        }}
+                      />
+                    );
+                  })()}
+                </div>
               </div>
 
               {/* Numbered inspection pins, anchored to parts in the exploded view */}
               {ANATOMY_PINS.map((pin, index) => (
+                <div
+                  key={pin.label}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-20"
+                  style={{
+                    left: fit.ox + pin.x * fit.k,
+                    top: fit.oy + pin.y * fit.k,
+                  }}
+                >
                   <div
-                    key={pin.label}
-                    aria-hidden="true"
-                    className="pointer-events-none absolute z-20"
-                    style={{
-                      left: fit.ox + pin.x * fit.k,
-                      top: fit.oy + pin.y * fit.k,
+                    ref={(el) => {
+                      pinRefs.current[index] = el;
                     }}
+                    style={{ opacity: 0 }}
+                    className="absolute -top-3 -left-3 grid size-6 place-items-center rounded-full bg-[#0b57d0] text-[11px] font-semibold text-white shadow-[0_4px_12px_rgba(11,87,208,0.35)] ring-2 ring-white sm:-top-3.5 sm:-left-3.5 sm:size-7 sm:text-xs"
                   >
-                    <div
-                      ref={(el) => {
-                        pinRefs.current[index] = el;
-                      }}
-                      style={{ opacity: 0 }}
-                      className="absolute -top-3 -left-3 grid size-6 place-items-center rounded-full bg-[var(--anatomy-blue)] text-white shadow-[0_6px_18px_rgba(11,87,208,0.35)] ring-2 ring-white sm:-top-3.5 sm:-left-3.5 sm:size-7"
-                    >
-                      <span className="font-mono text-[10px] font-medium sm:text-[11px]">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                    </div>
+                    {String(index + 1).padStart(2, '0')}
                   </div>
-                ))}
+                </div>
+              ))}
 
               {!ready ? (
                 <div className="absolute inset-0 z-40 grid place-items-center">
                   <div className="flex flex-col items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="block h-1.5 w-36 rounded-full bg-[linear-gradient(90deg,#e6edf7_0%,#ffffff_45%,#e6edf7_100%)] bg-[length:200%_100%] motion-safe:animate-[anatomy-shimmer_1.4s_linear_infinite]"
+                      className="block h-1.5 w-36 rounded-full bg-[linear-gradient(90deg,#d2e3fc_0%,#ffffff_45%,#d2e3fc_100%)] bg-[length:200%_100%] motion-safe:animate-[anatomy-shimmer_1.4s_linear_infinite]"
                     />
-                    <p className="eyebrow text-[10.5px] text-[var(--anatomy-muted)]">
-                      {t('Preparing the diagram…')}
-                    </p>
+                    <p className="text-sm text-[#3c4043]">{t('Preparing the diagram…')}</p>
                   </div>
                 </div>
               ) : null}
 
+              <p className="pointer-events-none absolute bottom-3 start-3 z-30 hidden max-w-[60%] text-xs leading-snug text-[#3c4043] sm:bottom-4 sm:start-5 sm:block short-landscape:hidden!">
+                {t('Dashed lines show how the parts fit together.')}
+              </p>
+
               {/* Mobile step position + title, readable over the stage */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center pb-3 lg:hidden">
-                <p className="eyebrow flex items-center gap-2 rounded-full border border-[var(--anatomy-line)] bg-white/90 px-3 py-1.5 text-[10.5px] font-medium text-[var(--anatomy-muted)] backdrop-blur-sm">
-                  <span className="text-[var(--anatomy-blue)]">{chapter.step}</span>
-                  <span aria-hidden="true" className="h-3 w-px bg-[var(--anatomy-line)]" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center pb-3 split:hidden">
+                <p className="flex items-center gap-2 rounded-full bg-white/95 px-3.5 py-1.5 text-[13px] font-medium text-[#174ea6] shadow-[0_4px_14px_rgba(32,33,36,0.12)]">
+                  <span className="font-semibold text-[#0b57d0]">{chapter.step}</span>
+                  <span aria-hidden="true" className="h-3.5 w-px bg-[#dadce0]" />
                   {t(chapter.title)}
                 </p>
               </div>
@@ -536,18 +550,18 @@ export function WasherStage() {
           {/* ── Mobile chapter rail ──────────────────────────────────── */}
           <nav
             aria-label={t('Teardown steps')}
-            className="pe-24 pb-3 ps-4 sm:px-7 lg:hidden rtl:pe-4 rtl:ps-24"
+            className="pe-24 pb-3 ps-4 sm:px-0 split:hidden rtl:pe-4 rtl:ps-24"
           >
             <div className="relative pt-3">
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-[3px] rounded-full bg-[var(--anatomy-line)]"
+                className="absolute inset-x-0 top-0 h-1 rounded-full bg-[#e8eaed]"
               />
               <span
                 ref={railFillMobileRef}
                 aria-hidden="true"
                 style={{ transform: 'scaleX(0)' }}
-                className="absolute inset-x-0 top-0 h-[3px] origin-left rounded-full bg-[var(--anatomy-blue)]"
+                className="absolute inset-x-0 top-0 h-1 origin-left rounded-full bg-[#0b57d0]"
               />
               <ol className="flex items-center justify-between gap-1">
                 {ANATOMY_CHAPTERS.map((item, index) => {
@@ -559,10 +573,10 @@ export function WasherStage() {
                         onClick={() => goToChapter(index)}
                         aria-current={active ? 'step' : undefined}
                         aria-label={t('Step {step}: {title}', { step: item.step, title: t(item.title) })}
-                        className={`eyebrow grid size-8 place-items-center rounded-full text-[10.5px] tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--anatomy-blue)] ${
+                        className={`grid size-8 place-items-center rounded-full text-xs tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b57d0] ${
                           active
-                            ? 'bg-[var(--anatomy-blue-soft)] font-medium text-[var(--anatomy-blue)]'
-                            : 'text-[var(--anatomy-muted)]'
+                            ? 'bg-[#d3e3fd] font-semibold text-[#041e49]'
+                            : 'font-medium text-[#3c4043]'
                         }`}
                       >
                         {item.step}
@@ -586,5 +600,3 @@ export function WasherStage() {
     </section>
   );
 }
-
-export { WASHPART_COUNT };
