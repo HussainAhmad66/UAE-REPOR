@@ -382,6 +382,7 @@ const AR: Record<string, string> = {
   'Step {step} of {total}': 'الخطوة {step} من {total}',
   'Parts in this step': 'القطع في هذه الخطوة',
   'Inspection points': 'نقاط الفحص',
+  'Inspection notes': 'ملاحظات الفحص',
   'Scroll to disassemble': 'مرّر للتفكيك',
   'Fig. 01': 'شكل 01',
   'Isometric · 1 of 1': 'أيزومتري · 1 من 1',

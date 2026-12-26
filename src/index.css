@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
 @custom-variant short-landscape (@media (orientation: landscape) and (max-height: 540px));
-@custom-variant split ([data-anatomy-split] &);
 
 @layer base {
   html {
