@@ -226,6 +226,7 @@ export const NAV_GROUPS: NavGroup[] = [
     links: [
       ['Experience and customer satisfaction', '#about'],
       ['Explore our service', '#intro-container'],
+      ['Inside a front-load washer', '#/anatomy'],
     ],
   },
   {
