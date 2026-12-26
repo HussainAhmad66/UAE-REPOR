@@ -101,7 +101,7 @@ function StaticAnatomy() {
       <h2 id="anatomy-static-title" className="sr-only">
         {t('Exploded view of a front-load washing machine')}
       </h2>
-      <figure className="rounded-[22px] bg-[#e8f0fe] p-4 sm:rounded-[28px] sm:p-8">
+      <figure className="py-2">
         <img
           src={WASHER_IMAGE.src}
           alt={t(ANATOMY_IMAGE_ALT)}

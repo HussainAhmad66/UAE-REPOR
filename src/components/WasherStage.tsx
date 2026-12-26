@@ -433,7 +433,7 @@ export function WasherStage() {
           {/* ── Centred diagram card ──────────────────────────────────── */}
           <div
             ref={viewportRef}
-            className="relative mt-1 mb-1 min-h-0 w-full flex-1 overflow-hidden rounded-[22px] bg-[#e8f0fe] sm:mt-2 sm:mb-2 sm:rounded-[28px]"
+            className="relative mt-1 mb-1 min-h-0 w-full flex-1 overflow-hidden bg-white sm:mt-2 sm:mb-2"
           >
             <div
               ref={cameraRef}
@@ -488,7 +488,7 @@ export function WasherStage() {
                 <div className="flex flex-col items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="block h-1.5 w-36 rounded-full bg-[linear-gradient(90deg,#d2e3fc_0%,#ffffff_45%,#d2e3fc_100%)] bg-[length:200%_100%] motion-safe:animate-[anatomy-shimmer_1.4s_linear_infinite]"
+                    className="block h-1.5 w-36 rounded-full bg-[linear-gradient(90deg,#e8eaed_0%,#ffffff_45%,#e8eaed_100%)] bg-[length:200%_100%] motion-safe:animate-[anatomy-shimmer_1.4s_linear_infinite]"
                   />
                   <p className="text-sm text-[#3c4043]">{t('Preparing the diagram…')}</p>
                 </div>
