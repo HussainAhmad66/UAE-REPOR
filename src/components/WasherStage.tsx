@@ -342,7 +342,7 @@ export function WasherStage() {
     <section
       ref={sectionRef}
       aria-labelledby="anatomy-scene-title"
-      className="relative h-[620svh] bg-white"
+      className="relative h-[500svh] bg-white sm:h-[620svh]"
     >
       <h2 id="anatomy-scene-title" className="sr-only">
         {t('Scroll-driven teardown of a front-load washing machine')}
@@ -523,7 +523,7 @@ export function WasherStage() {
                       onClick={() => goToChapter(index)}
                       aria-current={active ? 'step' : undefined}
                       aria-label={t('Step {step}: {title}', { step: item.step, title: t(item.title) })}
-                      className="group flex min-h-10 w-full flex-col items-center gap-1 rounded-xl px-0.5 py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b57d0] sm:min-h-11"
+                      className="group flex min-h-11 w-full flex-col items-center gap-1 rounded-xl px-0.5 py-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0b57d0]"
                     >
                       <span
                         className={`grid size-7 place-items-center rounded-full text-xs tabular-nums transition-colors ${

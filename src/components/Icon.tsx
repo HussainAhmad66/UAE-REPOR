@@ -69,7 +69,7 @@ export function BrandMark({ large = false }: { large?: boolean }) {
         >
           Fazal
         </span>
-        <span className="whitespace-nowrap text-xs font-semibold text-[#174ea6] sm:text-sm">
+        <span className="whitespace-nowrap text-xs font-semibold text-[#174ea6] max-[359px]:hidden sm:text-sm">
           A/C Shop
         </span>
       </span>

@@ -219,15 +219,8 @@ export function HeroStory() {
       return () => ctx.revert();
     };
 
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () =>
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 600px)', () =>
       setupScene(false)
-    );
-    mm.add(
-      '(prefers-reduced-motion: no-preference) and (min-width: 600px) and (max-width: 1023px)',
-      () => setupScene(false)
-    );
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 599px)', () =>
-      setupScene(true)
     );
     mm.add('(prefers-reduced-motion: reduce)', () => {
       if (photoWrapRef.current) {
@@ -268,7 +261,62 @@ export function HeroStory() {
   }, []);
 
   return (
-    <section ref={rootRef} aria-labelledby="hero-title" className="relative bg-white">
+    <section ref={rootRef} className="relative bg-white">
+      <section aria-labelledby="hero-title-mobile" className="bg-white min-[600px]:hidden">
+        <div className="mx-auto flex w-full max-w-[520px] flex-col px-4 pt-5 pb-6">
+          <p className="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-[#b8cbed] bg-[#e8f0fe] px-3 py-1.5 text-sm font-semibold text-[#174ea6]">
+            <Icon name="tools" size={16} />
+            <span>{t('Washing machine repair in Sharjah')}</span>
+          </p>
+
+          <h1
+            id="hero-title-mobile"
+            className="mt-4 text-balance text-[clamp(30px,8vw,36px)] leading-[1.08] font-bold tracking-[-0.035em] text-[#111827]"
+          >
+            <span className="block text-[0.8em] tracking-[-0.02em] text-[#0b57d0]">{t('50+ years')}</span>
+            <span className="mt-1 block">{t('Washing machine')}</span>
+            <span className="block">{t('Repair in Sharjah')}</span>
+          </h1>
+
+          <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-[#3c4043]">
+            {t('We collect your washer in Sharjah.')}
+          </p>
+
+          <div className="mt-4 grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
+            <a
+              href={PHONE_HREF}
+              className={`${PRIMARY_BUTTON_CLASS} min-h-12 w-full gap-2 px-3 text-sm`}
+            >
+              <Icon name="phone" size={18} /> {t('Call to book')}
+            </a>
+            <a
+              href={WHATSAPP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('Chat on WhatsApp at {phone}', { phone: PHONE_DISPLAY })}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#c8d5e4] bg-white px-3 text-sm font-semibold text-[#174ea6] transition-colors hover:bg-[#f4f8ff]"
+            >
+              <Icon name="whatsapp" size={18} /> {t('WhatsApp')}
+            </a>
+          </div>
+
+          <div className="mt-5 overflow-hidden rounded-[20px] bg-[#f1f3f4]">
+            <RepairImage
+              name="hero-fazal-storefront"
+              small="hero-fazal-storefront-sm"
+              alt="Fazal A/C Shop in Sharjah, with its yellow sign above the entrance"
+              className="aspect-[16/10] w-full object-cover object-center"
+              width={1344}
+              height={756}
+              fetchPriority="high"
+              eager
+            />
+          </div>
+        </div>
+      </section>
+
+      <div className="hidden min-[600px]:block">
+        <section aria-labelledby="hero-title-desktop" className="relative bg-white">
       {/* IMAGE 1 STAGE: Sticky hero heading + borderless GSAP ScrollTrigger storefront zoom */}
       <div
         ref={stage1Ref}
@@ -292,7 +340,7 @@ export function HeroStory() {
               className="mx-auto flex w-full max-w-[1040px] flex-col items-center text-center"
             >
               <h1
-                id="hero-title"
+                id="hero-title-desktop"
                 className="text-[clamp(30px,9.2vw,46px)] font-bold leading-[1.12] tracking-[-0.025em] min-[600px]:text-[58px] min-[600px]:leading-[1.08] min-[1024px]:text-[82px] min-[1024px]:leading-[1.06] [@media(max-height:760px)]:text-[clamp(26px,7.2vw,48px)] short-landscape:text-[clamp(24px,4.8vw,44px)]! motion-safe:animate-[hero-fade-up_0.8s_cubic-bezier(0.16,1,0.3,1)_0.12s_both]"
               >
                 <span className="block text-[0.88em] text-[#0b57d0]">{t('50+ years')}</span>
@@ -446,6 +494,8 @@ export function HeroStory() {
             </div>
           </div>
         </div>
+      </div>
+        </section>
       </div>
     </section>
   );

@@ -39,7 +39,7 @@ function FaultCard({
       }}
     >
       <div
-        className={`pointer-events-none col-start-1 row-start-1 flex min-h-[330px] flex-col justify-between pt-6 transition-opacity duration-300 sm:min-h-[460px] sm:pt-10 motion-reduce:transition-none ${
+        className={`pointer-events-none col-start-1 row-start-1 flex min-h-[300px] flex-col justify-between pt-5 transition-opacity duration-300 sm:min-h-[460px] sm:pt-10 motion-reduce:transition-none ${
           expanded ? 'opacity-0' : 'opacity-100 delay-125'
         }`}
       >
@@ -56,7 +56,7 @@ function FaultCard({
             width={620}
             height={492}
             alt={REPAIR_STEPS[index].alt}
-            className="h-[190px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] sm:h-[285px] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className="h-[170px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] sm:h-[285px] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </div>
       </div>
@@ -188,9 +188,6 @@ export function RepairJourneyBanner() {
     mm.add('(prefers-reduced-motion: no-preference) and (min-width: 600px)', () =>
       buildTimeline(false)
     );
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 599px)', () =>
-      buildTimeline(true)
-    );
     mm.add('(prefers-reduced-motion: reduce)', () => {
       gsap.set([title, frame, imgWrap], { clearProps: 'all' });
     });
@@ -203,9 +200,9 @@ export function RepairJourneyBanner() {
       ref={sectionRef}
       id="repair-videos"
       aria-labelledby="repair-journey-title"
-      className="relative h-[118svh] scroll-mt-28 bg-white sm:h-[175svh] sm:scroll-mt-32 short-landscape:h-[120svh] motion-reduce:h-auto"
+      className="relative scroll-mt-16 bg-white min-[600px]:h-[175svh] min-[600px]:scroll-mt-32 short-landscape:min-[600px]:h-[120svh] motion-reduce:h-auto"
     >
-      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden pt-[var(--header-h,64px)] motion-reduce:relative motion-reduce:h-auto motion-reduce:pt-0 motion-reduce:py-12 md:motion-reduce:py-20">
+      <div className="relative flex w-full flex-col items-center justify-center overflow-hidden py-8 min-[600px]:sticky min-[600px]:top-0 min-[600px]:h-[100svh] min-[600px]:pt-[var(--header-h,64px)] motion-reduce:relative motion-reduce:h-auto motion-reduce:pt-0 motion-reduce:py-12 md:motion-reduce:py-20">
         <div className={`${CONTAINER_CLASS} flex w-full flex-col items-center py-3 sm:py-6 short-landscape:py-2`}>
           <h2
             ref={titleRef}

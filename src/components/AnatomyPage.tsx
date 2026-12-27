@@ -46,7 +46,7 @@ export function AnatomyPage() {
 
   return (
     <>
-      <header className={`${CONTAINER_CLASS} pt-7 pb-5 sm:pt-12 sm:pb-7 md:pb-9`}>
+      <header className={`${CONTAINER_CLASS} pt-5 pb-4 sm:pt-12 sm:pb-7 md:pb-9`}>
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="max-w-[58rem]">
             <p className="inline-flex items-center gap-2 rounded-full border border-[#b8cbed] bg-[#e8f0fe] px-3 py-1 text-sm font-semibold text-[#174ea6]">
