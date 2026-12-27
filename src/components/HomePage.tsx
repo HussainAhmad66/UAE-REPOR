@@ -51,7 +51,7 @@ export function HomePage() {
               type="button"
               aria-pressed={machineTypeIndex === index}
               onClick={() => setMachineTypeIndex(index)}
-              className={`min-h-10 rounded-full border px-3.5 text-xs font-medium transition-colors sm:min-h-11 sm:px-4 sm:text-sm ${
+              className={`min-h-11 rounded-full border px-3.5 text-sm font-medium transition-colors sm:min-h-11 sm:px-4 ${
                 machineTypeIndex === index
                   ? 'border-[#a8c7fa] bg-[#d3e3fd] text-[#041e49]'
                   : 'border-[#747775] hover:bg-[#f1f3f4]'

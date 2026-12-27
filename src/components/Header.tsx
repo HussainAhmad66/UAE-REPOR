@@ -81,6 +81,13 @@ export function Header() {
         const currentScrollY = window.scrollY;
         const difference = currentScrollY - lastScrollY;
 
+        if (window.matchMedia('(max-width: 599px)').matches) {
+          setIsVisible(true);
+          lastScrollY = currentScrollY;
+          ticking = false;
+          return;
+        }
+
         if (currentScrollY < 80) {
           setIsVisible(true);
         } else if (mobileOpen || activePanel) {

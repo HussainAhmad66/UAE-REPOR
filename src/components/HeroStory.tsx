@@ -50,6 +50,8 @@ export function HeroStory() {
   const ctaGroupRef = useRef<HTMLDivElement>(null);
   const expCardRef = useRef<HTMLDivElement>(null);
   const introAnchorRef = useRef<HTMLSpanElement>(null);
+  const mobilePhotoRef = useRef<HTMLDivElement>(null);
+  const mobileJourneyRef = useRef<HTMLOListElement>(null);
 
   const stage2Ref = useRef<HTMLDivElement>(null);
   const showcaseRef = useRef<HTMLDivElement>(null);
@@ -183,7 +185,7 @@ export function HeroStory() {
         tl1.to({}, { duration: 0.2 }, 0.8);
 
         // ─────────────────────────────────────────────────────────────────
-        // Stage 2 Timeline: Repair journey curtain, drum clip-path & image
+        // Stage 2 Timeline: Repair journey showcase reveal
         // ─────────────────────────────────────────────────────────────────
         const tl2 = gsap.timeline({
           defaults: { ease: 'none' },
@@ -219,16 +221,55 @@ export function HeroStory() {
       return () => ctx.revert();
     };
 
-    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px)', () =>
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 600px)', () =>
       setupScene(false)
     );
-    mm.add(
-      '(prefers-reduced-motion: no-preference) and (min-width: 600px) and (max-width: 1023px)',
-      () => setupScene(false)
-    );
-    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 599px)', () =>
-      setupScene(true)
-    );
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 599px)', () => {
+      const ctx = gsap.context(() => {
+        if (mobilePhotoRef.current) {
+          gsap.fromTo(
+            mobilePhotoRef.current,
+            { y: 18, scale: 0.985 },
+            {
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: mobilePhotoRef.current,
+                start: 'top 90%',
+                end: 'top 52%',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+
+        const journeyCards = mobileJourneyRef.current?.querySelectorAll<HTMLElement>(
+          '[data-journey-card]'
+        );
+        journeyCards?.forEach((card) => {
+          gsap.fromTo(
+            card,
+            { y: 28, opacity: 0.72 },
+            {
+              y: 0,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top 90%',
+                end: 'top 62%',
+                scrub: 0.45,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        });
+      }, root);
+
+      return () => ctx.revert();
+    });
     mm.add('(prefers-reduced-motion: reduce)', () => {
       if (photoWrapRef.current) {
         photoWrapRef.current.style.opacity = '1';
@@ -268,7 +309,106 @@ export function HeroStory() {
   }, []);
 
   return (
-    <section ref={rootRef} aria-labelledby="hero-title" className="relative bg-white">
+    <section ref={rootRef} className="relative bg-white">
+      <section aria-labelledby="hero-title-mobile" className="bg-white min-[600px]:hidden">
+        <div className="mx-auto flex w-full max-w-[520px] flex-col px-4 pt-5 pb-7">
+          <p className="inline-flex max-w-full items-center gap-2 self-start rounded-full border border-[#b8cbed] bg-[#e8f0fe] px-3 py-1.5 text-sm font-semibold text-[#174ea6]">
+            <Icon name="tools" size={16} />
+            <span>{t('Washing machine repair in Sharjah')}</span>
+          </p>
+
+          <h1
+            id="hero-title-mobile"
+            className="mt-4 text-balance text-[clamp(30px,8vw,36px)] leading-[1.08] font-bold tracking-[-0.035em] text-[#111827]"
+          >
+            <span className="block text-[0.8em] tracking-[-0.02em] text-[#0b57d0]">{t('50+ years')}</span>
+            <span className="mt-1 block">{t('Washing machine')}</span>
+            <span className="block">{t('Repair in Sharjah')}</span>
+          </h1>
+
+          <p className="mt-3 max-w-[42ch] text-[15px] leading-relaxed text-[#3c4043]">
+            {t('We collect your washer in Sharjah.')}
+          </p>
+
+          <div className="mt-4 grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2">
+            <a
+              href={PHONE_HREF}
+              className={`${PRIMARY_BUTTON_CLASS} min-h-12 w-full gap-2 px-3 text-sm`}
+            >
+              <Icon name="phone" size={18} /> {t('Call to book')}
+            </a>
+            <a
+              href={WHATSAPP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('Chat on WhatsApp at {phone}', { phone: PHONE_DISPLAY })}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-[#c8d5e4] bg-white px-3 text-sm font-semibold text-[#174ea6] transition-colors hover:bg-[#f4f8ff]"
+            >
+              <Icon name="whatsapp" size={18} /> {t('WhatsApp')}
+            </a>
+          </div>
+
+          <div
+            ref={mobilePhotoRef}
+            className="relative mt-5 overflow-hidden rounded-[24px] bg-[#f1f3f4]"
+          >
+            <RepairImage
+              name="hero-fazal-storefront"
+              small="hero-fazal-storefront-sm"
+              alt="Fazal A/C Shop in Sharjah, with its yellow sign above the entrance"
+              className="aspect-[4/3] w-full object-cover object-center"
+              width={1344}
+              height={756}
+              fetchPriority="high"
+              eager
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1b30]/85 via-[#0b1b30]/35 to-transparent px-4 pt-12 pb-4">
+              <p className="text-sm font-semibold text-white">{t('50+ years of repair experience')}</p>
+              <p className="mt-1 text-xs leading-relaxed text-white/90">
+                {t('80%+ customer satisfaction · Flexible pickup and return')}
+              </p>
+            </div>
+          </div>
+
+          <section aria-labelledby="mobile-repair-journey-title" className="pt-8">
+            <p className="text-sm font-semibold text-[#0b57d0]">{t('Pickup to payment')}</p>
+            <h2
+              id="mobile-repair-journey-title"
+              className="mt-1 text-balance text-[26px] leading-tight font-bold tracking-[-0.03em] text-[#111827]"
+            >
+              {t('Repair journey')}
+            </h2>
+
+            <ol ref={mobileJourneyRef} className="mt-4 grid gap-3.5">
+              {JOURNEY_CARDS.map((card) => (
+                <li
+                  key={card.title}
+                  data-journey-card
+                  className="relative isolate overflow-hidden rounded-[22px] bg-[#e8edf3]"
+                >
+                  <img
+                    src={card.src}
+                    alt={card.alt}
+                    loading="lazy"
+                    decoding="async"
+                    width={640}
+                    height={640}
+                    referrerPolicy="no-referrer"
+                    className="block aspect-[1.22] w-full object-cover"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1b30]/88 via-[#0b1b30]/35 to-transparent px-4 pt-12 pb-4">
+                    <p className="text-lg leading-tight font-semibold text-white">{t(card.title)}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-white/90">{t(card.caption)}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+      </section>
+
+      <div className="hidden min-[600px]:block">
+        <section aria-labelledby="hero-title-desktop" className="relative bg-white">
       {/* IMAGE 1 STAGE: Sticky hero heading + borderless GSAP ScrollTrigger storefront zoom */}
       <div
         ref={stage1Ref}
@@ -292,7 +432,7 @@ export function HeroStory() {
               className="mx-auto flex w-full max-w-[1040px] flex-col items-center text-center"
             >
               <h1
-                id="hero-title"
+                id="hero-title-desktop"
                 className="text-[clamp(30px,9.2vw,46px)] font-bold leading-[1.12] tracking-[-0.025em] min-[600px]:text-[58px] min-[600px]:leading-[1.08] min-[1024px]:text-[82px] min-[1024px]:leading-[1.06] [@media(max-height:760px)]:text-[clamp(26px,7.2vw,48px)] short-landscape:text-[clamp(24px,4.8vw,44px)]! motion-safe:animate-[hero-fade-up_0.8s_cubic-bezier(0.16,1,0.3,1)_0.12s_both]"
               >
                 <span className="block text-[0.88em] text-[#0b57d0]">{t('50+ years')}</span>
@@ -446,6 +586,8 @@ export function HeroStory() {
             </div>
           </div>
         </div>
+      </div>
+        </section>
       </div>
     </section>
   );

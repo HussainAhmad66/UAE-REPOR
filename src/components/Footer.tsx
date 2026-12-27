@@ -14,8 +14,8 @@ export function Footer() {
   const { t } = useI18n();
   return (
     <footer className="bg-[#f8f9fa]">
-      <div className={`${CONTAINER_CLASS} py-9`}>
-        <div className="grid grid-cols-1 gap-6 border-y border-[#dadce0] py-7 min-[420px]:grid-cols-2 lg:grid-cols-4">
+      <div className={`${CONTAINER_CLASS} py-7 sm:py-9`}>
+        <div className="grid grid-cols-1 gap-5 border-y border-[#dadce0] py-6 min-[360px]:grid-cols-2 lg:grid-cols-4">
           {NAV_GROUPS.map((group) => (
             <div key={group.name}>
               <h2 className="mb-2 font-medium">{t(group.name)}</h2>
